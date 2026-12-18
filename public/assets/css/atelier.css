@@ -1,0 +1,747 @@
+/* ==========================================================================
+   LOVELYA WEDDING — ATELIER DESIGN SYSTEM (v2.0)
+   Aesthetic: Warm Editorial Bridal Atelier & Architectural Precision
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+    --bg-canvas: #FAF7F2;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #F3EEE6;
+    --bg-rail: #191F1C;
+    --bg-rail-hover: #242C28;
+
+    --ink-primary: #1C201E;
+    --ink-secondary: #58544D;
+    --ink-muted: #888278;
+    --ink-rail: #EDE7DD;
+    --ink-rail-muted: #969187;
+
+    --accent-terracotta: #9B4631;
+    --accent-terracotta-hover: #803725;
+    --accent-brass: #B88E4A;
+    --accent-brass-soft: rgba(184, 142, 74, 0.14);
+
+    --border-hairline: #E4DDD1;
+    --border-strong: #CFC5B5;
+
+    --status-sage-bg: #EAF3ED;
+    --status-sage-ink: #1E5638;
+    --status-amber-bg: #FCF2E2;
+    --status-amber-ink: #8C5111;
+    --status-crimson-bg: #FBECE8;
+    --status-crimson-ink: #992A1E;
+    --status-stone-bg: #EFECE6;
+    --status-stone-ink: #57524A;
+
+    --font-serif: 'Cormorant Garamond', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent-terracotta);
+    outline-offset: 2px;
+}
+
+/* Typography Utilities */
+.font-serif-display {
+    font-family: var(--font-serif);
+    letter-spacing: -0.01em;
+}
+
+.font-mono-code {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+/* App Shell Layout (Architectural Sidebar + Main Canvas) */
+.atelier-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.atelier-rail {
+    width: 256px;
+    flex-shrink: 0;
+    background-color: var(--bg-rail);
+    color: var(--ink-rail);
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid #2A332E;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+}
+
+.rail-brand-row {
+    padding: 22px 18px 18px 22px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.rail-brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    text-decoration: none;
+    color: var(--ink-rail);
+    min-width: 0;
+}
+
+.rail-monogram {
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--accent-brass);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-serif);
+    font-size: 17px;
+    font-weight: 600;
+    color: #E6C792;
+    flex-shrink: 0;
+}
+
+.rail-brand-title {
+    font-family: var(--font-serif);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.1;
+    color: #F7F3EC;
+}
+
+.rail-brand-sub {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--ink-rail-muted);
+    margin-top: 2px;
+}
+
+.rail-nav {
+    padding: 18px 14px;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.rail-section-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--ink-rail-muted);
+    padding: 12px 12px 6px;
+}
+
+.rail-link {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 13px;
+    border-radius: var(--radius-sm);
+    color: #C9C3B8;
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: all 0.16s ease;
+    margin-bottom: 3px;
+}
+
+.rail-link svg {
+    width: 17px;
+    height: 17px;
+    stroke: currentColor;
+    opacity: 0.8;
+    flex-shrink: 0;
+}
+
+.rail-link:hover {
+    background-color: var(--bg-rail-hover);
+    color: #FFFFFF;
+}
+
+.rail-link.active {
+    background-color: rgba(184, 142, 74, 0.16);
+    color: #F6DFB7;
+    font-weight: 600;
+    box-shadow: inset 3px 0 0 var(--accent-brass);
+}
+
+.rail-link.active svg {
+    opacity: 1;
+    stroke: #E5C185;
+}
+
+.rail-footer {
+    padding: 16px 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background-color: #141916;
+}
+
+.rail-user-role {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #E5C185;
+    background: rgba(184, 142, 74, 0.15);
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 4px;
+}
+
+.rail-user-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #F4EFE6;
+    margin-bottom: 10px;
+}
+
+.btn-rail-logout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    padding: 7px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: var(--radius-sm);
+    color: #D7D1C7;
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 500;
+    transition: all 0.15s ease;
+}
+
+.btn-rail-logout:hover {
+    background-color: rgba(155, 70, 49, 0.25);
+    border-color: #B86550;
+    color: #FFFFFF;
+}
+
+/* Main Workspace Area */
+.atelier-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.atelier-topbar {
+    height: 64px;
+    background-color: var(--bg-canvas);
+    border-bottom: 1px solid var(--border-hairline);
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.topbar-breadcrumb {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.topbar-breadcrumb strong {
+    color: var(--ink-primary);
+    font-weight: 600;
+}
+
+.topbar-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+}
+
+.session-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    font-size: 11.5px;
+    color: var(--ink-secondary);
+}
+
+.session-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: #2D7A50;
+}
+
+.atelier-content {
+    padding: 28px 32px 48px;
+    flex: 1;
+}
+
+/* Editorial Page Header */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-hairline);
+}
+
+.page-kicker {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.13em;
+    color: var(--accent-terracotta);
+    margin-bottom: 4px;
+}
+
+.page-title {
+    font-family: var(--font-serif);
+    font-size: 31px;
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--ink-primary);
+    margin: 0;
+}
+
+.page-subtitle {
+    font-size: 13px;
+    color: var(--ink-secondary);
+    margin: 4px 0 0;
+}
+
+/* Architectural Surfaces & Panels (Hairline Precision, Grounded Elevation) */
+.atelier-panel {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    padding: 22px 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 1px 2px rgba(28, 32, 30, 0.03), 0 4px 12px rgba(28, 32, 30, 0.02);
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--bg-subtle);
+}
+
+.panel-title {
+    font-family: var(--font-serif);
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    margin: 0;
+}
+
+.panel-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    background: var(--bg-subtle);
+    padding: 3px 8px;
+    border-radius: 4px;
+}
+
+/* Horizontal Architectural Ledger Strip (Replaces Generic 4-Card AI Slop Grid) */
+.ledger-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    margin-bottom: 24px;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(28, 32, 30, 0.03), 0 4px 12px rgba(28, 32, 30, 0.02);
+}
+
+.ledger-cell {
+    padding: 20px 24px;
+    border-right: 1px solid var(--border-hairline);
+    position: relative;
+}
+
+.ledger-cell:last-child {
+    border-right: none;
+}
+
+.ledger-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    margin-bottom: 8px;
+}
+
+.ledger-value {
+    font-family: var(--font-serif);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--ink-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.ledger-value.sage { color: var(--status-sage-ink); }
+.ledger-value.amber { color: var(--status-amber-ink); }
+.ledger-value.crimson { color: var(--status-crimson-ink); }
+
+.ledger-foot {
+    font-size: 12px;
+    color: var(--ink-secondary);
+    margin-top: 6px;
+}
+
+/* Bespoke Buttons */
+.btn-atelier-primary {
+    background-color: var(--accent-terracotta);
+    color: #FFFFFF;
+    border: 1px solid var(--accent-terracotta);
+    padding: 9px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: background-color 0.15s ease;
+}
+
+.btn-atelier-primary:hover {
+    background-color: var(--accent-terracotta-hover);
+    color: #FFFFFF;
+}
+
+.btn-atelier-primary:active,
+.btn-atelier-dark:active,
+.btn-atelier-outline:active {
+    transform: translateY(1px);
+}
+
+.btn-atelier-dark {
+    background-color: var(--bg-rail);
+    color: #FAF7F2;
+    border: 1px solid var(--bg-rail);
+    padding: 9px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: opacity 0.15s ease;
+}
+
+.btn-atelier-dark:hover {
+    opacity: 0.92;
+    color: #FFFFFF;
+}
+
+.btn-atelier-outline {
+    background-color: transparent;
+    color: var(--ink-primary);
+    border: 1px solid var(--border-strong);
+    padding: 7px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+}
+
+.btn-atelier-outline:hover {
+    background-color: var(--bg-subtle);
+    border-color: var(--ink-primary);
+    color: var(--ink-primary);
+}
+
+.btn-atelier-danger {
+    background-color: transparent;
+    color: var(--status-crimson-ink);
+    border: 1px solid #E2B4AE;
+    padding: 7px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-atelier-danger:hover {
+    background-color: var(--status-crimson-bg);
+}
+
+/* Forms */
+.form-label-atelier {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    margin-bottom: 5px;
+}
+
+.form-control-atelier, .form-select-atelier {
+    width: 100%;
+    padding: 9px 12px;
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    color: var(--ink-primary);
+    background-color: #FCFBF9;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control-atelier:focus, .form-select-atelier:focus {
+    outline: none;
+    background-color: #FFFFFF;
+    border-color: var(--accent-terracotta);
+    box-shadow: 0 0 0 3px rgba(155, 70, 49, 0.12);
+}
+
+/* Editorial Tables */
+.table-atelier {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+}
+
+.table-atelier thead th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--ink-secondary);
+    background-color: var(--bg-subtle);
+    padding: 11px 14px;
+    border-top: 1px solid var(--border-hairline);
+    border-bottom: 1px solid var(--border-hairline);
+}
+
+.table-atelier tbody td {
+    padding: 13px 14px;
+    border-bottom: 1px solid var(--border-hairline);
+    vertical-align: middle;
+}
+
+.table-atelier tbody tr:hover {
+    background-color: #FCF9F4;
+}
+
+.table-atelier tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Desaturated Organic Status Pills */
+.pill-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+.pill-sage { background-color: var(--status-sage-bg); color: var(--status-sage-ink); }
+.pill-amber { background-color: var(--status-amber-bg); color: var(--status-amber-ink); }
+.pill-crimson { background-color: var(--status-crimson-bg); color: var(--status-crimson-ink); }
+.pill-stone { background-color: var(--status-stone-bg); color: var(--status-stone-ink); }
+
+/* Editorial Alerts & Reminders */
+.atelier-alert {
+    padding: 13px 18px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-hairline);
+    border-left-width: 4px;
+    margin-bottom: 20px;
+    font-size: 13.5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--bg-surface);
+}
+
+.atelier-alert.success { border-left-color: var(--status-sage-ink); background-color: #F6FBF8; }
+.atelier-alert.warning { border-left-color: var(--accent-brass); background-color: #FDF9F1; }
+.atelier-alert.danger  { border-left-color: var(--status-crimson-ink); background-color: #FDF6F5; }
+.atelier-alert.info    { border-left-color: var(--bg-rail); background-color: #F5F4F0; }
+
+/* Interactive Slot Recommendation Chips */
+.slot-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 13px;
+    background-color: #FFFFFF;
+    border: 1px solid var(--accent-brass);
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.slot-chip:hover {
+    background-color: var(--accent-brass);
+    color: #FFFFFF;
+}
+
+/* Split Editorial Login Page */
+.login-split {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    min-height: 100vh;
+}
+
+.login-showcase {
+    background-color: var(--bg-rail);
+    color: #F5F0E6;
+    padding: 56px 64px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+}
+
+.login-showcase-art {
+    position: absolute;
+    right: -60px;
+    bottom: -60px;
+    width: 420px;
+    height: 420px;
+    opacity: 0.08;
+    pointer-events: none;
+}
+
+.login-form-pane {
+    background-color: var(--bg-canvas);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px;
+}
+
+.login-box {
+    width: 100%;
+    max-width: 400px;
+}
+
+.demo-pill-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.demo-pill-btn:hover {
+    border-color: var(--accent-terracotta);
+    color: var(--accent-terracotta);
+}
+
+/* Official Receipt / Kuitansi Print Paper */
+.kuitansi-paper {
+    background-color: #FFFFFF;
+    border: 1px solid var(--border-strong);
+    padding: 40px 44px;
+    max-width: 780px;
+    margin: 0 auto;
+    position: relative;
+}
+
+.kuitansi-paper::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border: 1px solid var(--border-hairline);
+    pointer-events: none;
+}
+
+@media print {
+    .no-print, .atelier-rail, .atelier-topbar {
+        display: none !important;
+    }
+    body {
+        background: #FFFFFF !important;
+        min-width: auto !important;
+    }
+    .atelier-shell, .atelier-main, .atelier-content {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+    .atelier-panel, .kuitansi-paper {
+        border: 1px solid #CCC !important;
+        box-shadow: none !important;
+    }
+}

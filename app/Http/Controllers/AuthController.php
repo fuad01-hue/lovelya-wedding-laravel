@@ -1,0 +1,120 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Pengguna;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+
+class AuthController extends Controller
+{
+    public function showLogin()
+    {
+        if (Auth::check()) {
+            return redirect()->route('dashboard');
+        }
+        return view('auth.login');
+    }
+
+    public function login(Request $request)
+    {
+        $request->validate([
+            'username' => 'required|string',
+            'password' => 'required|string',
+        ], [
+            'username.required' => 'Username wajib diisi.',
+            'password.required' => 'Password wajib diisi.',
+        ]);
+
+        $user = Pengguna::where('username', trim($request->input('username')))->first();
+
+        if (!$user || !Hash::check($request->input('password'), $user->password_hash)) {
+            return back()->withInput($request->only('username'))
+                ->with('danger', 'Username atau password salah.');
+        }
+
+        if ((int) $user->status_aktif !== 1) {
+            return back()->withInput($request->only('username'))
+                ->with('danger', 'Akun Anda dinonaktifkan. Hubungi Administrator.');
+        }
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->route('dashboard')
+            ->with('success', 'Selamat datang, ' . $user->nama_lengkap . '!');
+    }
+
+    public function logout(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login')
+            ->with('info', 'Anda telah keluar dari sistem.');
+    }
+
+    public function showRegister()
+    {
+        if (Auth::check()) {
+            return redirect()->route('dashboard');
+        }
+        return view('auth.register');
+    }
+
+    public function register(Request $request)
+    {
+        $request->validate([
+            'nama_lengkap' => 'required|string|max:100',
+            'username'     => 'required|string|max:50|unique:pengguna,username',
+            'password'     => 'required|string|min:6|confirmed',
+        ], [
+            'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
+            'username.required'     => 'Username wajib diisi.',
+            'username.unique'       => 'Username sudah digunakan, silakan pilih yang lain.',
+            'password.required'     => 'Password wajib diisi.',
+            'password.min'          => 'Password minimal 6 karakter.',
+            'password.confirmed'    => 'Konfirmasi password tidak cocok.',
+        ]);
+
+        $user = Pengguna::create([
+            'nama_lengkap'  => trim($request->input('nama_lengkap')),
+            'username'      => trim($request->input('username')),
+            'password_hash' => Hash::make($request->input('password')),
+            'peran'         => 'customer',
+            'status_aktif'  => 1,
+        ]);
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->route('dashboard')
+            ->with('success', 'Pendaftaran berhasil! Selamat datang, ' . $user->nama_lengkap . '.');
+    }
+
+    public function showForgotPassword()
+    {
+        return view('auth.forgot_password');
+    }
+
+    public function forgotPassword(Request $request)
+    {
+        $request->validate([
+            'username'     => 'required|string',
+            'new_password' => 'required|string|min:6|confirmed',
+        ]);
+
+        $user = Pengguna::where('username', trim($request->input('username')))->first();
+        if (!$user) {
+            return back()->with('danger', 'Username tidak ditemukan.');
+        }
+
+        $user->password_hash = Hash::make($request->input('new_password'));
+        $user->save();
+
+        return redirect()->route('login')
+            ->with('success', 'Password berhasil diperbarui. Silakan login dengan password baru.');
+    }
+}

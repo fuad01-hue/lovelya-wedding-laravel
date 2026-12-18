@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@yield('title', 'Lovelya Wedding')</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('assets/css/atelier.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}">
+    <style>
+        body {
+            font-family: 'Roboto', system-ui, -apple-system, sans-serif;
+            background-color: #FAF7F2;
+            color: #2C221E;
+            margin: 0;
+        }
+        h1, h2, h3, .font-serif {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+        }
+        .lw-navbar {
+            width: 100%;
+            background: #FFFFFF;
+            border-bottom: 1px solid #E8DFD5;
+            box-shadow: 0 2px 10px rgba(44, 34, 30, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .lw-navbar-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .lw-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #2C221E;
+            min-height: 44px;
+        }
+        .lw-brand img {
+            height: 36px;
+            width: 36px;
+        }
+        .lw-brand-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #2C221E;
+            line-height: 1.1;
+        }
+        .lw-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .lw-nav-link {
+            text-decoration: none;
+            color: #4A3B34;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 8px;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            transition: background 0.15s;
+        }
+        .lw-nav-link:hover, .lw-nav-link.active {
+            background: #F4EDE4;
+            color: #2C221E;
+        }
+        .lw-user-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .lw-user-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #2C221E;
+        }
+        .lw-btn-logout {
+            background: #8B2635;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 8px;
+            padding: 0 16px;
+            min-height: 44px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .lw-btn-logout:hover {
+            background: #6F1D29;
+        }
+        .lw-flash {
+            max-width: 1200px;
+            margin: 16px auto 0;
+            padding: 0 20px;
+        }
+        .lw-alert {
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 0.92rem;
+            margin-bottom: 12px;
+        }
+        .lw-alert-success { background: #E7F5EC; color: #14532D; border: 1px solid #BBF7D0; }
+        .lw-alert-danger  { background: #FEE2E2; color: #7F1D1D; border: 1px solid #FECACA; }
+        .lw-alert-warning { background: #FEF3C7; color: #78350F; border: 1px solid #FDE68A; }
+        .lw-alert-info    { background: #E0F2FE; color: #0C4A6E; border: 1px solid #BAE6FD; }
+        @media (max-width: 768px) {
+            .lw-navbar-inner {
+                padding: 8px 14px;
+                gap: 8px;
+            }
+            .lw-user-area {
+                width: 100%;
+                justify-content: space-between;
+                border-top: 1px solid #F0E8DF;
+                padding-top: 8px;
+            }
+        }
+    </style>
+    @stack('styles')
+</head>
+<body>
+    @auth
+    <header class="lw-navbar">
+        <div class="lw-navbar-inner">
+            <a href="{{ route('dashboard') }}" class="lw-brand">
+                <img src="{{ asset('assets/img/logo.svg') }}" alt="Logo Lovelya Wedding">
+                <span class="lw-brand-title">Lovelya Wedding</span>
+            </a>
+
+            @if(!Auth::user()->isCustomer())
+            <nav class="lw-nav-links" aria-label="Navigasi Utama">
+                <a href="{{ route('dashboard') }}" class="lw-nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">Dashboard</a>
+                @if(Auth::user()->hasRole(['Administrator', 'Admin', 'Pemilik', 'Owner', 'Kasir']))
+                    <a href="{{ route('pesanan.index') }}" class="lw-nav-link {{ request()->routeIs('pesanan.*') ? 'active' : '' }}">Pesanan</a>
+                    <a href="{{ route('pembayaran.index') }}" class="lw-nav-link {{ request()->routeIs('pembayaran.*') ? 'active' : '' }}">Pembayaran</a>
+                    <a href="{{ route('master.index') }}" class="lw-nav-link {{ request()->routeIs('master.*') ? 'active' : '' }}">Master</a>
+                    <a href="{{ route('laporan.index') }}" class="lw-nav-link {{ request()->routeIs('laporan.*') ? 'active' : '' }}">Laporan</a>
+                @endif
+                @if(Auth::user()->hasRole(['Administrator', 'Admin', 'Pemilik', 'Owner', 'Gudang', 'Tim Lapangan']))
+                    <a href="{{ route('inventaris.index') }}" class="lw-nav-link {{ request()->routeIs('inventaris.*') ? 'active' : '' }}">Inventaris</a>
+                @endif
+                @if(Auth::user()->hasRole(['Administrator', 'Admin', 'Pemilik', 'Owner']))
+                    <a href="{{ route('pengguna.index') }}" class="lw-nav-link {{ request()->routeIs('pengguna.*') ? 'active' : '' }}">Pengguna</a>
+                @endif
+                @if(Auth::user()->hasRole(['Tim Lapangan', 'MUA', 'Dekorasi']))
+                    <a href="{{ route('jadwal.tim') }}" class="lw-nav-link {{ request()->routeIs('jadwal.tim') ? 'active' : '' }}">Jadwal Tim</a>
+                @endif
+            </nav>
+            @endif
+
+            <div class="lw-user-area">
+                <span class="lw-user-name">{{ Auth::user()->nama_lengkap }}</span>
+                <form action="{{ route('logout') }}" method="POST" style="margin:0;">
+                    @csrf
+                    <button type="submit" class="lw-btn-logout">Keluar Sesi</button>
+                </form>
+            </div>
+        </div>
+    </header>
+    @endauth
+
+    <div class="lw-flash">
+        @foreach (['success', 'danger', 'warning', 'info'] as $msgType)
+            @if (session($msgType))
+                <div class="lw-alert lw-alert-{{ $msgType }}" role="alert">
+                    {{ session($msgType) }}
+                </div>
+            @endif
+        @endforeach
+        @if ($errors->any())
+            <div class="lw-alert lw-alert-danger" role="alert">
+                <ul style="margin:0; padding-left:18px;">
+                    @foreach ($errors->all() as $err)
+                        <li>{{ $err }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+    </div>
+
+    <main>
+        @yield('content')
+    </main>
+
+    @include('layouts.whatsapp_float')
+    <script src="{{ asset('assets/js/responsive.js') }}"></script>
+    @stack('scripts')
+</body>
+</html>
