@@ -8,6 +8,7 @@ use App\Models\PaketLayanan;
 use App\Models\Pembayaran;
 use App\Models\PesananJadwal;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
@@ -39,21 +40,55 @@ class DashboardController extends Controller
             ]);
         }
 
+        $now = Carbon::now();
+
         $ringkasan = [
-            'total_pesanan_aktif' => PesananJadwal::where('status_pesanan', 'Booked')->count(),
-            'total_klien'         => Klien::count(),
-            'total_pendapatan'    => (float) Pembayaran::sum('nominal'),
-            'stok_menipis'        => BarangInventaris::where('jumlah_stok', '<=', 5)->count(),
+            'total_pesanan_aktif'   => PesananJadwal::where('status_pesanan', 'Booked')->count(),
+            'total_klien'           => Klien::count(),
+            'pendapatan_hari_ini'   => (float) Pembayaran::whereDate('tanggal_bayar', $now->toDateString())->sum('nominal'),
+            'pendapatan_minggu_ini' => (float) Pembayaran::whereBetween('tanggal_bayar', [
+                $now->copy()->startOfWeek()->toDateString(),
+                $now->copy()->endOfWeek()->toDateString(),
+            ])->sum('nominal'),
+            'pendapatan_bulan_ini'  => (float) Pembayaran::whereMonth('tanggal_bayar', $now->month)
+                ->whereYear('tanggal_bayar', $now->year)
+                ->sum('nominal'),
+            'total_pendapatan'      => (float) Pembayaran::sum('nominal'),
+            'stok_menipis'          => BarangInventaris::where('jumlah_stok', '<=', 5)->count(),
         ];
 
         $jadwalSemua = PesananJadwal::with(['klien', 'paket'])
             ->orderByDesc('tanggal_acara')
             ->get();
 
+        // Grafik 1: Pendapatan 7 Hari Terakhir
+        $chartHarianLabels = [];
+        $chartHarianData = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $tgl = $now->copy()->subDays($i);
+            $chartHarianLabels[] = $tgl->translatedFormat('d M');
+            $chartHarianData[] = (float) Pembayaran::whereDate('tanggal_bayar', $tgl->toDateString())->sum('nominal');
+        }
+
+        // Grafik 2: Pendapatan 6 Bulan Terakhir
+        $chartBulananLabels = [];
+        $chartBulananData = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $bln = $now->copy()->subMonthsNoOverflow($i);
+            $chartBulananLabels[] = $bln->translatedFormat('M Y');
+            $chartBulananData[] = (float) Pembayaran::whereMonth('tanggal_bayar', $bln->month)
+                ->whereYear('tanggal_bayar', $bln->year)
+                ->sum('nominal');
+        }
+
         return view('dashboard.index', [
-            'user'        => $user,
-            'ringkasan'   => $ringkasan,
-            'jadwalSemua' => $jadwalSemua,
+            'user'               => $user,
+            'ringkasan'          => $ringkasan,
+            'jadwalSemua'        => $jadwalSemua,
+            'chartHarianLabels'  => $chartHarianLabels,
+            'chartHarianData'    => $chartHarianData,
+            'chartBulananLabels' => $chartBulananLabels,
+            'chartBulananData'   => $chartBulananData,
         ]);
     }
 

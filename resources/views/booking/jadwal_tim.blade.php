@@ -1,9 +1,9 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Jadwal Tim Lapangan - Lovelya Wedding')
 
 @section('content')
-<div style="max-width:1000px; margin:24px auto 48px; padding:0 20px;">
+<div style="width:100%; box-sizing:border-box; margin:24px auto 48px; padding:0 36px;">
     <h1 style="margin:0 0 16px; font-size:1.8rem;">Jadwal Tugas Saya ({{ $user->nama_lengkap }})</h1>
     <div style="background:#FFFFFF; border:1px solid #EDE4DA; border-radius:14px; padding:20px; overflow-x:auto;">
         <table style="width:100%; border-collapse:collapse; font-size:0.92rem;">

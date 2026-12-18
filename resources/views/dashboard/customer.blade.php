@@ -5,9 +5,10 @@
 @push('styles')
 <style>
     .cust-shell {
-        max-width: 1200px;
+        width: 100%;
+        box-sizing: border-box;
         margin: 0 auto;
-        padding: 24px 20px 56px;
+        padding: 24px 36px 56px;
     }
     .cust-hero {
         background: #FFFFFF;
@@ -61,8 +62,9 @@
     }
     .cust-card-img {
         width: 100%;
-        height: 190px;
+        height: 200px;
         object-fit: cover;
+        object-position: center 15%;
         display: block;
     }
     .cust-card-body {
@@ -148,6 +150,24 @@
         </div>
     </section>
 
+    <section aria-label="Informasi Layanan" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; margin-bottom:24px; align-items:stretch;">
+        <div style="background:#FFFFFF; border:1px solid #EDE4DA; border-radius:12px; padding:16px 18px; box-shadow:0 4px 12px rgba(107,68,35,0.05);">
+            <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#9e472a; margin-bottom:4px;">WhatsApp Resmi Admin</div>
+            <div style="font-size:1.05rem; font-weight:700; color:#2C221E; font-variant-numeric:tabular-nums;">+62 851-7802-6366</div>
+            <p style="margin:4px 0 0; font-size:0.86rem; color:#5C4B43; line-height:1.45;">Konsultasi ketersediaan tanggal acara, custom dekorasi, dan konfirmasi pembayaran.</p>
+        </div>
+        <div style="background:#FFFFFF; border:1px solid #EDE4DA; border-radius:12px; padding:16px 18px; box-shadow:0 4px 12px rgba(107,68,35,0.05);">
+            <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#9e472a; margin-bottom:4px;">Instagram Portofolio</div>
+            <div style="font-size:1.05rem; font-weight:700; color:#2C221E;">@lovelya_rias_pengantin</div>
+            <p style="margin:4px 0 0; font-size:0.86rem; color:#5C4B43; line-height:1.45;">Lihat referensi hasil rias pengantin adat, modern, serta dekorasi pelaminan terbaru.</p>
+        </div>
+        <div style="background:#FFFFFF; border:1px solid #EDE4DA; border-radius:12px; padding:16px 18px; box-shadow:0 4px 12px rgba(107,68,35,0.05);">
+            <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#9e472a; margin-bottom:4px;">Alur Pemesanan Singkat</div>
+            <div style="font-size:1.05rem; font-weight:700; color:#2C221E;">4 Langkah Mudah</div>
+            <p style="margin:4px 0 0; font-size:0.86rem; color:#5C4B43; line-height:1.45;">Pilih paket di bawah, cek jadwal, isi form pemesanan, lalu konfirmasi DP ke Admin.</p>
+        </div>
+    </section>
+
     <div class="cust-filter-bar" role="tablist" aria-label="Filter Kategori Layanan">
         <button type="button" class="cust-filter-btn active" data-filter="all">Semua (7)</button>
         <button type="button" class="cust-filter-btn" data-filter="pelaminan">Pelaminan</button>
@@ -167,9 +187,10 @@
                     $kat = 'dekorasi';
                 }
                 $imgSrc = $imgMap[(int) $pkg['id_paket']] ?? asset('assets/img/pelaminan-sedang.png');
+                $ringkasDesc = trim((string) preg_replace('/\r?\n-\s*Termasuk:.*$/is', '', (string) $pkg['deskripsi']));
             @endphp
             <article class="cust-card" data-category="{{ $kat }}">
-                <img src="{{ $imgSrc }}" alt="{{ $pkg['nama_paket'] }}" class="cust-card-img">
+                <img src="{{ $imgSrc }}" alt="{{ $pkg['nama_paket'] }}" width="400" height="200" class="cust-card-img">
                 <div class="cust-card-body">
                     <div>
                         <h2 class="cust-card-title">{{ $pkg['nama_paket'] }}</h2>
@@ -180,8 +201,8 @@
                                 {{ \App\Support\WeddingConfig::rupiah($pkg['harga']) }}
                             @endif
                         </div>
-                        <p style="font-size:0.86rem; color:#4A3B34; line-height:1.45; margin:0;">
-                            {{ \Illuminate\Support\Str::limit(str_replace("\n", ' ', $pkg['deskripsi']), 95) }}
+                        <p style="font-size:0.88rem; color:#4A3B34; line-height:1.5; margin:0; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;">
+                            {{ $ringkasDesc }}
                         </p>
                     </div>
                     <div class="cust-card-actions">

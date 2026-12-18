@@ -4,253 +4,332 @@
 
 @section('content')
 <style>
-    .login-split {
-        display: grid;
-        grid-template-columns: 1.15fr 0.85fr;
-        min-height: 100vh;
-        width: 100%;
+    html, body, main {
+        margin: 0 !important;
+        padding: 0 !important;
     }
 
-    .login-showcase {
-        background: linear-gradient(160deg, #F6EFE6 0%, #EFE4D6 100%);
-        color: #1C201E;
-        padding: 56px 64px;
+    .lw-flash {
+        display: none !important;
+    }
+
+    .lw-login-stage {
+        min-height: 100dvh;
+        width: 100%;
+        background: #FFFFFF;
+        padding: 0;
+        margin: 0;
+    }
+
+    .lw-login-shell {
+        width: 100%;
+        min-height: 100dvh;
+        background: #FFFFFF;
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        overflow: hidden;
+        position: relative;
+        margin-top: 0;
+        padding-top: 0;
+    }
+
+    .lw-login-form-col {
+        padding: 48px 56px;
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
-        position: relative;
-        overflow: hidden;
-        min-width: 0;
-        border-right: 1px solid #E5D9CA;
-    }
-
-    .login-showcase-copy {
-        max-width: 500px;
-        position: relative;
-        z-index: 2;
-    }
-
-    .login-showcase-kicker {
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 0.16em;
-        color: #9B4631;
-        font-weight: 700;
-        margin-bottom: 14px;
-    }
-
-    .login-showcase-title {
-        font-size: 46px;
-        font-weight: 600;
-        line-height: 1.12;
-        color: #1C201E;
-        margin-bottom: 18px;
-    }
-
-    .login-showcase-desc {
-        color: #4E524F;
-        font-size: 14.5px;
-        line-height: 1.65;
-        margin-bottom: 0;
-    }
-
-    .login-showcase-footer {
-        font-size: 12px;
-        color: #6B655D;
-        border-top: 1px solid rgba(28, 32, 30, 0.1);
-        padding-top: 16px;
-        position: relative;
-        z-index: 2;
-    }
-
-    .login-form-pane {
-        background-color: #FAF6F2;
-        display: flex;
         align-items: center;
         justify-content: center;
-        padding: 2.5rem 1.75rem;
-        min-width: 0;
+        background: #FFFFFF;
+        position: relative;
+        z-index: 3;
     }
 
-    .login-card {
-        background: #FFFFFF;
-        border: 1px solid #E7DDD1;
-        border-radius: 18px;
-        padding: 2.25rem 2rem;
-        box-shadow: 0 16px 38px rgba(28, 33, 29, 0.06);
+    .lw-login-form-inner {
         width: 100%;
-        max-width: 430px;
-        min-width: 0;
+        max-width: 520px;
+    }
+
+    .lw-login-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 22px;
+        text-decoration: none;
+        color: #1C201E;
+    }
+
+    .lw-login-monogram {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #1C201E;
+        color: #E8C988;
+        border: 1.5px solid #B88E4A;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-weight: 700;
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+
+    .lw-login-brand-text {
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.1;
+        color: #1C201E;
+    }
+
+    .lw-login-title {
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: 44px;
+        font-weight: 700;
+        color: #1C201E;
+        margin: 0 0 8px;
+        line-height: 1.15;
+    }
+
+    .lw-login-sub {
+        font-size: 15.5px;
+        color: #5A554F;
+        margin: 0 0 28px;
+        line-height: 1.5;
+    }
+
+    .lw-field-group {
+        margin-bottom: 20px;
+    }
+
+    .lw-field-label {
+        display: block;
+        font-size: 14.5px;
+        font-weight: 600;
+        color: #2C221E;
+        margin-bottom: 8px;
+    }
+
+    .lw-pill-input {
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 54px;
+        padding: 14px 22px;
+        border: 1.5px solid #DECFC0;
+        border-radius: 999px;
+        font-size: 16px;
+        color: #1C201E;
+        background: #FFFFFF;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .lw-pill-input:focus {
+        outline: none;
+        border-color: #9e472a;
+        box-shadow: 0 0 0 3px rgba(158, 71, 42, 0.14);
     }
 
     .lw-pw-wrap {
         position: relative;
-        width: 100%;
-        display: block;
     }
 
-    .lw-pw-wrap input {
-        padding-right: 2.85rem !important;
+    .lw-pw-wrap .lw-pill-input {
+        padding-right: 48px;
     }
 
     .lw-pw-eye {
         position: absolute;
-        right: 10px;
+        right: 4px;
         top: 50%;
         transform: translateY(-50%);
-        background: transparent;
+        width: 44px;
+        height: 44px;
         border: none;
-        color: #8C8075;
+        background: transparent;
+        color: #5A554F;
         cursor: pointer;
-        padding: 6px;
-        margin: 0;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        border-radius: 6px;
-        transition: color 0.15s ease;
+        border-radius: 50%;
     }
 
     .lw-pw-eye:hover {
-        color: #1C201E;
+        color: #9e472a;
     }
 
-    .lw-register-cta {
-        margin-top: 1.5rem;
-        text-align: center;
+    .lw-pw-eye:focus-visible,
+    .lw-pill-submit:focus-visible,
+    .lw-login-link:focus-visible {
+        outline: 2px solid #9e472a;
+        outline-offset: 2px;
     }
 
-    .lw-register-divider {
+    .lw-pw-row {
         display: flex;
+        justify-content: space-between;
         align-items: center;
-        gap: 10px;
-        color: #9A9086;
-        font-size: 12px;
-        margin-bottom: 0.75rem;
+        margin-bottom: 4px;
     }
 
-    .lw-register-divider::before,
-    .lw-register-divider::after {
-        content: "";
-        flex: 1;
-        height: 1px;
-        background: #E7DDD1;
-    }
-
-    .lw-register-hint {
+    .lw-forgot-link {
         font-size: 12.5px;
-        color: var(--ink-secondary);
-        margin-bottom: 0.75rem;
-    }
-
-    .lw-btn-register {
+        font-weight: 600;
+        color: #9e472a;
+        text-decoration: none;
+        min-height: 44px;
         display: inline-flex;
         align-items: center;
-        justify-content: center;
+    }
+
+    .lw-forgot-link:hover {
+        text-decoration: underline;
+    }
+
+    .lw-pill-submit {
         width: 100%;
-        padding: 0.68rem 1rem;
-        border-radius: var(--radius-sm);
-        border: 1px solid var(--border-strong);
-        background: #FCFBF9;
-        color: var(--ink-primary);
+        min-height: 56px;
+        border: none;
+        border-radius: 999px;
+        background: #9e472a;
+        color: #FFFFFF;
+        font-size: 16.5px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 10px;
+        box-shadow: 0 8px 20px rgba(158, 71, 42, 0.24);
+        transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .lw-pill-submit:hover {
+        background: #843920;
+        transform: translateY(-1px);
+    }
+
+    .lw-login-footer {
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid #EFE6DB;
+        text-align: center;
         font-size: 13px;
+        color: #5A554F;
+    }
+
+    .lw-login-link {
+        color: #9e472a;
         font-weight: 600;
         text-decoration: none;
-        transition: all 0.15s ease;
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
     }
 
-    .lw-btn-register:hover {
-        border-color: var(--accent-terracotta);
-        color: var(--accent-terracotta);
-        background: #FFF9F7;
+    .lw-login-link:hover {
+        text-decoration: underline;
     }
 
-    @media (max-width: 860px) {
-        .login-split {
+    /* Right Paper-Cut Visual Panel */
+    .lw-login-art-col {
+        position: relative;
+        overflow: hidden;
+        background: #2C221E;
+        min-height: 100%;
+    }
+
+    .lw-art-photo {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 15%;
+        display: block;
+    }
+
+    .lw-art-tint {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, rgba(28, 33, 29, 0.18) 0%, rgba(158, 71, 42, 0.14) 100%);
+        pointer-events: none;
+    }
+
+    .lw-papercut-svg {
+        position: absolute;
+        top: 0;
+        right: -2px;
+        height: 100%;
+        width: 155px;
+        z-index: 2;
+        pointer-events: none;
+        display: block;
+        transform: scaleX(-1);
+    }
+
+    @media (max-width: 820px) {
+        .lw-login-stage {
+            padding: 0 0 84px;
+        }
+
+        .lw-login-shell {
             grid-template-columns: 1fr;
-            min-height: 100vh;
+            min-height: 100dvh;
         }
 
-        .login-showcase {
-            padding: 1.5rem 1.25rem;
-            justify-content: flex-start;
-            gap: 0.85rem;
+        .lw-login-form-col {
+            padding: 32px 22px;
         }
 
-        .login-showcase-title {
-            font-size: 1.55rem;
-            margin-bottom: 0.4rem;
+        .lw-login-art-col {
+            display: none;
         }
+    }
 
-        .login-showcase-desc,
-        .login-showcase-footer,
-        .login-showcase-art {
-            display: none !important;
-        }
-
-        .login-showcase-kicker {
-            margin-bottom: 0.35rem;
-        }
-
-        .login-form-pane {
-            padding: 1.5rem 1rem 2.25rem;
-            align-items: flex-start;
-        }
-
-        .login-card {
-            padding: 1.65rem 1.35rem;
-            border-radius: 16px;
+    @media (prefers-reduced-motion: reduce) {
+        .lw-pill-input,
+        .lw-pill-submit {
+            transition: none;
         }
     }
 </style>
 
-<div class="login-split">
-    <!-- Left Editorial Showcase -->
-    <div class="login-showcase">
-        <div class="d-flex align-items-center gap-3">
-            <div class="rail-monogram" style="width:44px;height:44px;font-size:19px;background-color:#1C201E;color:#E8C988;border-color:#B88E4A;">LW</div>
-            <div>
-                <div class="rail-brand-title" style="font-size:23px;color:#1C201E;">Lovelya Wedding</div>
-                <div class="rail-brand-sub" style="color:#6B655D;">Wedding Organizer &amp; Bridal Atelier</div>
-            </div>
+<div class="lw-login-stage">
+    <div class="lw-login-shell">
+        <div class="lw-login-art-col" aria-hidden="true">
+            <img class="lw-art-photo" src="{{ asset('assets/img/pengantin-minang.jpg') }}" alt="Rias Pengantin Adat Minang Lovelya Wedding" width="600" height="750">
+            <div class="lw-art-tint"></div>
+            <svg class="lw-papercut-svg" viewBox="0 0 155 600" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <filter id="lwPaperShadow" x="-30%" y="-10%" width="180%" height="120%">
+                        <feDropShadow dx="6" dy="0" stdDeviation="6" flood-color="#1C201E" flood-opacity="0.22"/>
+                    </filter>
+                </defs>
+                <!-- Layer 3 (Warm Gold/Sand) -->
+                <path d="M0,0 L126,0 C94,78 148,136 108,218 C72,292 142,354 102,438 C68,508 134,556 112,600 L0,600 Z" fill="#E8D8C6" filter="url(#lwPaperShadow)"/>
+                <!-- Layer 2 (Soft Cream) -->
+                <path d="M0,0 L96,0 C66,86 118,148 80,232 C46,306 110,368 74,452 C44,520 102,562 82,600 L0,600 Z" fill="#F5EDE3" filter="url(#lwPaperShadow)"/>
+                <!-- Layer 1 (Pure White Form Edge) -->
+                <path d="M0,0 L64,0 C38,94 86,158 50,242 C18,316 78,382 44,464 C16,530 68,568 52,600 L0,600 Z" fill="#FFFFFF" filter="url(#lwPaperShadow)"/>
+            </svg>
         </div>
 
-        <div class="login-showcase-copy">
-            <div class="login-showcase-kicker">Sistem Informasi Manajemen Terpadu</div>
-            <h1 class="font-serif-display login-showcase-title">
-                Presisi jadwal, kejelasan transaksi, dan kendali penuh inventaris acara.
-            </h1>
-            <p class="login-showcase-desc">
-                Dirancang khusus untuk operasional internal Lovelya Wedding&mdash;menghubungkan Admin, Tim MUA &amp; Dekorasi, serta laporan eksekutif Owner dalam satu alur kerja tanpa bentrok.
-            </p>
-        </div>
+        <div class="lw-login-form-col">
+            <div class="lw-login-form-inner">
+            <a href="{{ route('landing') }}" class="lw-login-brand">
+                <span class="lw-login-monogram" aria-hidden="true">LW</span>
+                <span class="lw-login-brand-text">Lovelya Wedding</span>
+            </a>
 
-        <div class="login-showcase-footer">
-            Sponsor Proyek: Bapak Zulfikar &middot; Arsitektur 3 Lapis (PHP PDO &amp; MySQL)
-        </div>
+            <h1 class="lw-login-title">Masuk ke Akun Anda</h1>
+            <p class="lw-login-sub">Gunakan Nama Lengkap (Pelanggan) atau Username Staf untuk melanjutkan.</p>
 
-        <!-- Subtle Architectural Botanical Line Motif -->
-        <svg class="login-showcase-art" viewBox="0 0 200 200" fill="none" stroke="#E5C185" stroke-width="1">
-            <circle cx="100" cy="100" r="88"/>
-            <circle cx="100" cy="100" r="68"/>
-            <path d="M100 12 C125 55, 125 145, 100 188"/>
-            <path d="M100 12 C75 55, 75 145, 100 188"/>
-            <path d="M12 100 C55 75, 145 75, 188 100"/>
-            <path d="M12 100 C55 125, 145 125, 188 100"/>
-        </svg>
-    </div>
-
-    <!-- Right Clean Authentication Form -->
-    <div class="login-form-pane">
-        <div class="login-card">
-            <div class="page-kicker">PORTAL AKSES LOVELYA WEDDING</div>
-            <h2 class="font-serif-display" style="font-size: 32px; font-weight: 600; margin-bottom: 6px;">Masuk ke Akun Anda</h2>
-            <p style="color: var(--ink-secondary); font-size: 13.5px; margin-bottom: 24px;">
-                Gunakan Nama Lengkap (Pelanggan) atau Username Staf untuk melanjutkan.
-            </p>
+            @if (session('danger') || session('error'))
+                <div role="alert" style="font-size: 13.5px; border-radius: 12px; padding: 12px 16px; margin-bottom: 18px; background: #FDF2F2; border: 1px solid #F5C6CB; color: #842029; font-weight: 500;">
+                    {{ session('danger') ?? session('error') }}
+                </div>
+            @endif
 
             @if ($errors->any())
-                <div class="alert alert-danger" style="font-size: 13px; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; background: #FDF2F2; border: 1px solid #F5C6CB; color: #842029;">
+                <div role="alert" style="font-size: 13.5px; border-radius: 12px; padding: 12px 16px; margin-bottom: 18px; background: #FDF2F2; border: 1px solid #F5C6CB; color: #842029; font-weight: 500;">
                     @foreach ($errors->all() as $err)
                         <div>{{ $err }}</div>
                     @endforeach
@@ -259,32 +338,31 @@
 
             <form method="POST" action="{{ route('login.post') }}" id="loginForm">
                 @csrf
-                <div class="mb-3">
-                    <label class="form-label-atelier" for="usernameInput">Username / Nama Lengkap</label>
-                    <input type="text" id="usernameInput" name="username" value="{{ old('username') }}" class="form-control-atelier" required autofocus placeholder="Contoh: Nadia Putri atau admin">
+                <div class="lw-field-group">
+                    <label class="lw-field-label" for="usernameInput">Username / Nama Lengkap</label>
+                    <input type="text" id="usernameInput" name="username" value="{{ old('username') }}" class="lw-pill-input" required autofocus placeholder="Contoh: Nadia Putri atau admin">
                 </div>
-                <div class="mb-4">
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <label class="form-label-atelier mb-0" for="passwordInput">Kata Sandi</label>
-                        <a href="{{ route('password.request') }}" style="font-size: 12px; font-weight: 600; color: var(--accent-terracotta); text-decoration: none;">Lupa kata sandi?</a>
+
+                <div class="lw-field-group">
+                    <div class="lw-pw-row">
+                        <label class="lw-field-label" style="margin-bottom:0;" for="passwordInput">Kata Sandi</label>
+                        <a href="{{ route('password.request') }}" class="lw-forgot-link">Lupa kata sandi?</a>
                     </div>
                     <div class="lw-pw-wrap">
-                        <input type="password" id="passwordInput" name="password" class="form-control-atelier" required placeholder="Masukkan kata sandi">
+                        <input type="password" id="passwordInput" name="password" class="lw-pill-input" required placeholder="Masukkan kata sandi">
                         <button type="button" class="lw-pw-eye" id="toggleLoginPw" aria-label="Tampilkan kata sandi">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                         </button>
                     </div>
                 </div>
-                <button type="submit" class="btn-atelier-primary w-100 py-2">Masuk ke Sistem</button>
+
+                <button type="submit" class="lw-pill-submit">Masuk ke Sistem</button>
             </form>
 
-            <div class="lw-register-cta">
-                <div class="lw-register-divider"><span>Pelanggan Baru?</span></div>
-                <p class="lw-register-hint">Belum punya akun untuk memesan paket pernikahan?</p>
-                <a href="{{ route('register') }}" class="lw-btn-register">Daftar Akun Pelanggan Baru &rarr;</a>
-                <div style="margin-top: 14px; text-align: center;">
-                    <a href="{{ route('landing') }}" style="font-size: 13px; color: var(--accent-terracotta); font-weight: 600; text-decoration: none;">&larr; Kembali ke Beranda</a>
-                </div>
+            <div class="lw-login-footer">
+                <div>Belum punya akun pelanggan? <a href="{{ route('register') }}" class="lw-login-link">Daftar Akun Baru &rarr;</a></div>
+                <div><a href="{{ route('landing') }}" class="lw-login-link">&larr; Kembali ke Beranda</a></div>
+            </div>
             </div>
         </div>
     </div>
@@ -296,8 +374,8 @@
     var toggleBtn = document.getElementById('toggleLoginPw');
     if (!pwInput || !toggleBtn) return;
 
-    var eyeOpen = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
-    var eyeOff  = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+    var eyeOpen = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+    var eyeOff  = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 
     toggleBtn.addEventListener('click', function () {
         var isHidden = pwInput.type === 'password';

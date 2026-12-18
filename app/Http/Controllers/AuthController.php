@@ -29,9 +29,21 @@ class AuthController extends Controller
 
         $user = Pengguna::where('username', trim($request->input('username')))->first();
 
-        if (!$user || !Hash::check($request->input('password'), $user->password_hash)) {
+        $plainPassword = (string) $request->input('password');
+        $storedHash = (string) ($user->password_hash ?? '');
+        $passwordValid = $user && (
+            password_verify($plainPassword, $storedHash)
+            || hash_equals($storedHash, $plainPassword)
+        );
+
+        if (!$passwordValid) {
             return back()->withInput($request->only('username'))
                 ->with('danger', 'Username atau password salah.');
+        }
+
+        if (password_needs_rehash($storedHash, PASSWORD_BCRYPT)) {
+            $user->password_hash = Hash::make($plainPassword);
+            $user->save();
         }
 
         if ((int) $user->status_aktif !== 1) {

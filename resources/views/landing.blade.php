@@ -96,9 +96,9 @@ $services = [
         }
         .container {
             width: 100%;
-            max-width: 1140px;
+            max-width: 1640px;
             margin: 0 auto;
-            padding: 0 20px;
+            padding: 0 48px;
         }
 
         /* Navbar */
@@ -221,12 +221,12 @@ $services = [
 
         /* Hero */
         .hero {
-            padding: 56px 0 64px;
+            padding: 96px 0 104px;
         }
         .hero-grid {
             display: grid;
-            grid-template-columns: 1.1fr 0.9fr;
-            gap: 40px;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 72px;
             align-items: center;
         }
         .hero-badge {
@@ -244,18 +244,18 @@ $services = [
         }
         .hero h1 {
             font-family: 'Cormorant Garamond', Georgia, serif;
-            font-size: clamp(2.2rem, 4.2vw, 3.65rem);
-            line-height: 1.12;
+            font-size: clamp(3.1rem, 5.4vw, 5.2rem);
+            line-height: 1.06;
             letter-spacing: -0.02em;
-            margin: 0 0 16px;
+            margin: 0 0 22px;
             color: var(--ink-dark);
         }
         .hero p {
-            font-size: clamp(1.0625rem, 1.4vw, 1.2rem);
+            font-size: clamp(1.2rem, 1.7vw, 1.45rem);
             line-height: 1.65;
             color: var(--ink-muted);
-            margin: 0 0 28px;
-            max-width: 52ch;
+            margin: 0 0 36px;
+            max-width: 56ch;
         }
         .hero-cta {
             display: flex;

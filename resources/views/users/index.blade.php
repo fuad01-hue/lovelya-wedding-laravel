@@ -3,7 +3,7 @@
 @section('title', 'Kelola Pengguna - Lovelya Wedding')
 
 @section('content')
-<div style="max-width:1200px; margin:24px auto 48px; padding:0 20px;">
+<div style="width:100%; box-sizing:border-box; margin:24px auto 48px; padding:0 36px;">
     <h1 style="margin:0 0 18px; font-size:1.9rem;">Kelola Pengguna &amp; Peran</h1>
 
     <div style="background:#FFFFFF; border:1px solid #EDE4DA; border-radius:14px; padding:20px; margin-bottom:24px;">

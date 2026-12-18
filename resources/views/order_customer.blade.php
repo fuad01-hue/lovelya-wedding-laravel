@@ -3,7 +3,7 @@
 @section('title', 'Form Pemesanan - Lovelya Wedding')
 
 @section('content')
-<div style="max-width:720px; margin:24px auto 48px; padding:0 20px;">
+<div style="width:100%; box-sizing:border-box; margin:24px auto 48px; padding:0 36px;">
     <a href="{{ route('dashboard') }}" style="display:inline-flex; align-items:center; min-height:44px; color:#9e472a; text-decoration:none; font-weight:500; margin-bottom:12px;">
         &larr; Kembali ke Katalog
     </a>

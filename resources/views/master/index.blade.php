@@ -3,7 +3,7 @@
 @section('title', 'Data Master - Lovelya Wedding')
 
 @section('content')
-<div style="max-width:1200px; margin:24px auto 48px; padding:0 20px;">
+<div style="width:100%; box-sizing:border-box; margin:24px auto 48px; padding:0 36px;">
     <h1 style="margin:0 0 18px; font-size:1.9rem;">Data Master Klien &amp; Paket</h1>
 
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:20px;">

@@ -30,9 +30,10 @@
             z-index: 100;
         }
         .lw-navbar-inner {
-            max-width: 1200px;
+            width: 100%;
+            box-sizing: border-box;
             margin: 0 auto;
-            padding: 10px 20px;
+            padding: 10px 36px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -91,21 +92,25 @@
             color: #2C221E;
         }
         .lw-btn-logout {
-            background: #8B2635;
+            background: #9e472a;
             color: #FFFFFF;
             border: none;
             border-radius: 8px;
             padding: 0 16px;
             min-height: 44px;
             font-size: 0.875rem;
-            font-weight: 500;
+            font-weight: 600;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
         }
         .lw-btn-logout:hover {
-            background: #6F1D29;
+            background: #843920;
+        }
+        .lw-btn-logout:focus-visible {
+            outline: 2px solid #9e472a;
+            outline-offset: 2px;
         }
         .lw-flash {
             max-width: 1200px;
