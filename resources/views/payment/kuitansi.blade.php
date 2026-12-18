@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Kuitansi ' . $pembayaran->no_kuitansi)
 
@@ -11,7 +11,7 @@
         <p><strong>Tanggal Bayar:</strong> {{ $pembayaran->tanggal_bayar }}</p>
         <p><strong>Nominal:</strong> {{ \App\Support\WeddingConfig::rupiah($pembayaran->nominal) }}</p>
         <p><strong>Metode:</strong> {{ $pembayaran->metode_bayar }} ({{ $pembayaran->status_pembayaran }})</p>
-        <button type="button" onclick="window.print()" style="margin-top:16px; min-height:44px; padding:0 20px; background:#7A2E3A; color:#FFF; border:none; border-radius:8px; cursor:pointer;">Cetak Kuitansi</button>
+        <button type="button" onclick="window.print()" style="margin-top:16px; min-height:44px; padding:0 20px; background:#9e472a; color:#FFF; border:none; border-radius:8px; cursor:pointer;">Cetak Kuitansi</button>
     </div>
 </div>
 @endsection

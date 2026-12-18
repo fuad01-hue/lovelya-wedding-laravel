@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Pembayaran - Lovelya Wedding')
 
@@ -25,7 +25,7 @@
                 <option value="DP">DP</option>
                 <option value="Pelunasan">Pelunasan</option>
             </select>
-            <button type="submit" style="min-height:44px; background:#7A2E3A; color:#FFF; border:none; border-radius:8px; font-weight:600; cursor:pointer;">Simpan Pembayaran</button>
+            <button type="submit" style="min-height:44px; background:#9e472a; color:#FFF; border:none; border-radius:8px; font-weight:600; cursor:pointer;">Simpan Pembayaran</button>
         </form>
     </div>
 
@@ -53,7 +53,7 @@
                     <td style="padding:10px 8px;">{{ $bayar->metode_bayar }}</td>
                     <td style="padding:10px 8px;">{{ $bayar->status_pembayaran }}</td>
                     <td style="padding:10px 8px;">
-                        <a href="{{ route('pembayaran.kuitansi', $bayar->id_pembayaran) }}" style="color:#7A2E3A; font-weight:600; text-decoration:none;">Kuitansi</a>
+                        <a href="{{ route('pembayaran.kuitansi', $bayar->id_pembayaran) }}" style="color:#9e472a; font-weight:600; text-decoration:none;">Kuitansi</a>
                     </td>
                 </tr>
                 @endforeach

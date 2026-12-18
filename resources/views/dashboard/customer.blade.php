@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Katalog Layanan - Lovelya Wedding')
 
@@ -40,9 +40,9 @@
         cursor: pointer;
     }
     .cust-filter-btn.active {
-        background: #7A2E3A;
+        background: #9e472a;
         color: #FFFFFF;
-        border-color: #7A2E3A;
+        border-color: #9e472a;
     }
     .cust-grid {
         display: grid;
@@ -79,7 +79,8 @@
     }
     .cust-card-price {
         font-weight: 700;
-        color: #7A2E3A;
+        color: #2d6a4f;
+        font-variant-numeric: tabular-nums;
         font-size: 0.98rem;
         margin-bottom: 8px;
     }
@@ -141,7 +142,7 @@
                 Buka IG
             </a>
             <a href="{{ route('customer.order') }}"
-               style="background:#7A2E3A; color:#FFFFFF; text-decoration:none; padding:0 18px; min-height:44px; border-radius:8px; font-weight:600; display:inline-flex; align-items:center;">
+               style="background:#9e472a; color:#FFFFFF; text-decoration:none; padding:0 18px; min-height:44px; border-radius:8px; font-weight:600; display:inline-flex; align-items:center;">
                 Form Pemesanan
             </a>
         </div>
@@ -185,7 +186,7 @@
                     </div>
                     <div class="cust-card-actions">
                         <a href="{{ route('paket.detail', $pkg['id_paket']) }}" class="btn-lw-sm" style="background:#FFFFFF; color:#2C221E; border:1px solid #C8B8A8;">Detail</a>
-                        <a href="{{ route('customer.order', ['paket' => $pkg['id_paket']]) }}" class="btn-lw-sm" style="background:#7A2E3A; color:#FFFFFF;">Pesan</a>
+                        <a href="{{ route('customer.order', ['paket' => $pkg['id_paket']]) }}" class="btn-lw-sm" style="background:#9e472a; color:#FFFFFF;">Pesan</a>
                     </div>
                 </div>
             </article>

@@ -1,10 +1,10 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Form Pemesanan - Lovelya Wedding')
 
 @section('content')
 <div style="max-width:720px; margin:24px auto 48px; padding:0 20px;">
-    <a href="{{ route('dashboard') }}" style="display:inline-flex; align-items:center; min-height:44px; color:#7A2E3A; text-decoration:none; font-weight:500; margin-bottom:12px;">
+    <a href="{{ route('dashboard') }}" style="display:inline-flex; align-items:center; min-height:44px; color:#9e472a; text-decoration:none; font-weight:500; margin-bottom:12px;">
         &larr; Kembali ke Katalog
     </a>
 
@@ -74,7 +74,7 @@
                           style="width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid #C8B8A8; border-radius:8px;">{{ old('catatan_dekorasi') }}</textarea>
             </div>
             <button type="submit"
-                    style="width:100%; min-height:44px; background:#7A2E3A; color:#FFFFFF; border:none; border-radius:10px; font-size:1rem; font-weight:600; cursor:pointer;">
+                    style="width:100%; min-height:44px; background:#9e472a; color:#FFFFFF; border:none; border-radius:10px; font-size:1rem; font-weight:600; cursor:pointer;">
                 Kirim Pemesanan
             </button>
         </form>

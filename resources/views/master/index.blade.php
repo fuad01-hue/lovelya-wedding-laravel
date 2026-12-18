@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Data Master - Lovelya Wedding')
 
@@ -14,7 +14,7 @@
                 <input type="text" name="nama_klien" placeholder="Nama Klien" required style="min-height:44px; padding:8px 12px; border:1px solid #C8B8A8; border-radius:8px;">
                 <input type="text" name="no_telepon" placeholder="No Telepon" required style="min-height:44px; padding:8px 12px; border:1px solid #C8B8A8; border-radius:8px;">
                 <input type="text" name="alamat" placeholder="Alamat" required style="min-height:44px; padding:8px 12px; border:1px solid #C8B8A8; border-radius:8px;">
-                <button type="submit" style="min-height:44px; background:#7A2E3A; color:#FFF; border:none; border-radius:8px; font-weight:600; cursor:pointer;">Tambah Klien</button>
+                <button type="submit" style="min-height:44px; background:#9e472a; color:#FFF; border:none; border-radius:8px; font-weight:600; cursor:pointer;">Tambah Klien</button>
             </form>
             <ul style="padding-left:18px; margin:0;">
                 @foreach($klienList as $k)

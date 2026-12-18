@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Kelola Pengguna - Lovelya Wedding')
 
@@ -20,7 +20,7 @@
                 <option value="Tim Lapangan">Tim Lapangan</option>
                 <option value="customer">customer</option>
             </select>
-            <button type="submit" style="min-height:44px; background:#7A2E3A; color:#FFF; border:none; border-radius:8px; font-weight:600; cursor:pointer;">Simpan Pengguna</button>
+            <button type="submit" style="min-height:44px; background:#9e472a; color:#FFF; border:none; border-radius:8px; font-weight:600; cursor:pointer;">Simpan Pengguna</button>
         </form>
     </div>
 

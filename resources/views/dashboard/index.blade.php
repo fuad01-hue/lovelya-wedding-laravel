@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Dashboard Pengelola - Lovelya Wedding')
 
@@ -10,7 +10,7 @@
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin-bottom:28px;">
         <div style="background:#FFFFFF; border:1px solid #EDE4DA; border-radius:14px; padding:18px; box-shadow:0 6px 18px rgba(107,68,35,0.06);">
             <div style="font-size:0.85rem; color:#5C4B43;">Pesanan Aktif</div>
-            <div style="font-size:1.8rem; font-weight:700; color:#7A2E3A; margin-top:4px;">{{ $ringkasan['total_pesanan_aktif'] }}</div>
+            <div style="font-size:1.8rem; font-weight:700; color:#9e472a; margin-top:4px;">{{ $ringkasan['total_pesanan_aktif'] }}</div>
         </div>
         <div style="background:#FFFFFF; border:1px solid #EDE4DA; border-radius:14px; padding:18px; box-shadow:0 6px 18px rgba(107,68,35,0.06);">
             <div style="font-size:0.85rem; color:#5C4B43;">Total Klien</div>

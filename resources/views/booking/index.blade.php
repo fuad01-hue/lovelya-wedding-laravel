@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Kelola Pesanan - Lovelya Wedding')
 
@@ -43,7 +43,7 @@
                 <input type="text" name="lokasi_acara" required style="width:100%; box-sizing:border-box; min-height:44px; padding:8px; border:1px solid #C8B8A8; border-radius:8px;">
             </div>
             <div style="display:flex; align-items:flex-end;">
-                <button type="submit" style="width:100%; min-height:44px; background:#7A2E3A; color:#FFF; border:none; border-radius:8px; font-weight:600; cursor:pointer;">Simpan Pesanan</button>
+                <button type="submit" style="width:100%; min-height:44px; background:#9e472a; color:#FFF; border:none; border-radius:8px; font-weight:600; cursor:pointer;">Simpan Pesanan</button>
             </div>
         </form>
     </div>
@@ -72,7 +72,7 @@
                     <td style="padding:10px 8px;">{{ \App\Support\WeddingConfig::rupiah($row->total_tagihan) }}</td>
                     <td style="padding:10px 8px;">{{ $row->status_pesanan }} ({{ $row->status_pembayaran }})</td>
                     <td style="padding:10px 8px;">
-                        <a href="{{ route('pesanan.detail', $row->id_pesanan) }}" style="color:#7A2E3A; font-weight:600; text-decoration:none;">Detail</a>
+                        <a href="{{ route('pesanan.detail', $row->id_pesanan) }}" style="color:#9e472a; font-weight:600; text-decoration:none;">Detail</a>
                     </td>
                 </tr>
                 @endforeach
