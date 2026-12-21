@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\BarangInventaris;
 use App\Models\Denda;
+use App\Models\PenugasanTim;
 use App\Models\PergerakanBarang;
 use App\Models\PesananJadwal;
 use Illuminate\Http\Request;
@@ -16,7 +17,7 @@ class InventoryController extends Controller
     {
         $user = Auth::user();
         abort_unless(
-            $user && $user->hasRole(['Pemilik', 'Owner']),
+            $user && $user->isOwner(),
             403,
             'Akses ditolak: Hanya Owner yang dapat menambah atau mengubah data inventaris.'
         );
@@ -25,11 +26,28 @@ class InventoryController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
+        $isOwner = $user && $user->isOwner();
+        $isTimLapangan = $user && $user->isTimLapangan();
+        $userDivisi = $user ? ($user->divisi ?: null) : null;
+        $divisiBelumDitetapkan = $isTimLapangan && !in_array($userDivisi, ['Dekor', 'MUA'], true);
+
         $semuaBarang = BarangInventaris::orderBy('kode_barang')->orderBy('nama_barang')->get();
 
-        $activeDivisi = (string) $request->query('divisi', 'Semua');
-        if (!in_array($activeDivisi, ['Semua', 'Dekor', 'MUA'], true)) {
-            $activeDivisi = 'Semua';
+        if ($isTimLapangan) {
+            if ($divisiBelumDitetapkan) {
+                $barangBasis = collect();
+                $activeDivisi = 'Tidak Ditetapkan';
+            } else {
+                // Wajib dikunci di backend: abaikan parameter URL ?divisi=...
+                $activeDivisi = $userDivisi;
+                $barangBasis = $semuaBarang->filter(fn ($b) => ($b->divisi ?? 'Dekor') === $userDivisi)->values();
+            }
+        } else {
+            $activeDivisi = (string) $request->query('divisi', 'Semua');
+            if (!in_array($activeDivisi, ['Semua', 'Dekor', 'MUA'], true)) {
+                $activeDivisi = 'Semua';
+            }
+            $barangBasis = $semuaBarang;
         }
 
         $activeKategori = trim((string) $request->query('kategori', ''));
@@ -46,27 +64,29 @@ class InventoryController extends Controller
 
         $ringkasan = [
             'Dekor' => [
-                'jenis' => $dekorItems->count(),
-                'stok'  => (int) $dekorItems->sum('jumlah_stok'),
+                'jenis'     => $dekorItems->count(),
+                'stok'      => (int) $dekorItems->sum('jumlah_stok'),
                 'perlu_cek' => $dekorItems->whereIn('kondisi', ['Perlu Perbaikan', 'Rusak'])->count(),
             ],
             'MUA' => [
-                'jenis' => $muaItems->count(),
-                'stok'  => (int) $muaItems->sum('jumlah_stok'),
+                'jenis'     => $muaItems->count(),
+                'stok'      => (int) $muaItems->sum('jumlah_stok'),
                 'perlu_cek' => $muaItems->whereIn('kondisi', ['Perlu Perbaikan', 'Rusak'])->count(),
             ],
         ];
 
-        $sumberKategori = match ($activeDivisi) {
-            'Dekor' => $dekorItems,
-            'MUA'   => $muaItems,
-            default => $semuaBarang,
-        };
+        $sumberKategori = $isTimLapangan
+            ? $barangBasis
+            : match ($activeDivisi) {
+                'Dekor' => $dekorItems,
+                'MUA'   => $muaItems,
+                default => $semuaBarang,
+            };
         $kategoriOptions = $sumberKategori->pluck('kategori')->filter()->unique()->sort()->values()->toArray();
 
-        $barangFiltered = $semuaBarang->filter(function ($b) use ($activeDivisi, $activeKategori, $search) {
+        $barangFiltered = $barangBasis->filter(function ($b) use ($isTimLapangan, $activeDivisi, $activeKategori, $search) {
             $div = $b->divisi ?? 'Dekor';
-            if ($activeDivisi !== 'Semua' && $div !== $activeDivisi) {
+            if (!$isTimLapangan && $activeDivisi !== 'Semua' && $div !== $activeDivisi) {
                 return false;
             }
             if ($activeKategori !== '' && (string) $b->kategori !== $activeKategori) {
@@ -83,24 +103,45 @@ class InventoryController extends Controller
             return true;
         })->values();
 
+        // Checklist perlengkapan tugas khusus untuk Tim Lapangan (terkunci divisi & pesanan aktif)
+        $tugasPerlengkapan = collect();
+        if ($isTimLapangan && !$divisiBelumDitetapkan && $user) {
+            $pesananIds = PenugasanTim::where('id_user', $user->id_user)
+                ->pluck('id_pesanan')
+                ->unique()
+                ->toArray();
+
+            if (!empty($pesananIds)) {
+                $tugasPerlengkapan = PergerakanBarang::with(['barang', 'pesanan.klien'])
+                    ->whereIn('id_pesanan', $pesananIds)
+                    ->where('jenis_pergerakan', 'Keluar')
+                    ->whereHas('pesanan', fn ($q) => $q->where('status_pesanan', 'Booked'))
+                    ->whereHas('barang', fn ($q) => $q->where('divisi', $userDivisi))
+                    ->orderByDesc('tanggal')
+                    ->get();
+            }
+        }
+
         return view('inventory.index', [
-            'isOwner'         => $user && $user->hasRole(['Pemilik', 'Owner']),
-            'barangList'      => $barangFiltered,
-            'allBarangList'   => $semuaBarang,
-            'counts'          => $counts,
-            'ringkasan'       => $ringkasan,
-            'activeDivisi'    => $activeDivisi,
-            'activeKategori'  => $activeKategori,
-            'kategoriOptions' => $kategoriOptions,
-            'search'          => $search,
-            'pergerakanList'  => PergerakanBarang::with(['barang', 'pesanan.klien', 'penanggungJawab'])
-                ->orderByDesc('tanggal')
-                ->limit(30)
-                ->get(),
-            'pesananList'     => PesananJadwal::with('klien')
-                ->where('status_pesanan', 'Booked')
-                ->orderBy('tanggal_acara')
-                ->get(),
+            'isOwner'               => $isOwner,
+            'isTimLapangan'         => $isTimLapangan,
+            'userDivisi'            => $userDivisi,
+            'divisiBelumDitetapkan' => $divisiBelumDitetapkan,
+            'barangList'            => $barangFiltered,
+            'allBarangList'         => $isOwner ? $semuaBarang : collect(),
+            'counts'                => $counts,
+            'ringkasan'             => $ringkasan,
+            'activeDivisi'          => $activeDivisi,
+            'activeKategori'        => $activeKategori,
+            'kategoriOptions'       => $kategoriOptions,
+            'search'                => $search,
+            'tugasPerlengkapan'     => $tugasPerlengkapan,
+            'pergerakanList'        => $isOwner
+                ? PergerakanBarang::with(['barang', 'pesanan.klien', 'penanggungJawab'])->orderByDesc('tanggal')->limit(30)->get()
+                : collect(),
+            'pesananList'           => $isOwner
+                ? PesananJadwal::with('klien')->where('status_pesanan', 'Booked')->orderBy('tanggal_acara')->get()
+                : collect(),
         ]);
     }
 

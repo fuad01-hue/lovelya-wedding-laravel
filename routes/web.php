@@ -33,6 +33,7 @@ Route::middleware('auth')->group(function () {
 
     // Staff / Tim Lapangan Schedule
     Route::get('/jadwal-tim', [BookingController::class, 'jadwalTimLapangan'])->name('jadwal.tim');
+    Route::post('/jadwal-tim/{id}/terima', [BookingController::class, 'terimaTugas'])->name('jadwal.tim.terima');
 
     // Admin & Staff Management Routes
     Route::middleware('role:Administrator,Admin,Pemilik,Owner,Kasir')->group(function () {
@@ -54,7 +55,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/laporan', [ReportController::class, 'index'])->name('laporan.index');
     });
 
-    Route::middleware('role:Administrator,Admin,Pemilik,Owner')->group(function () {
+    Route::middleware('role:Administrator,Admin,Pemilik,Owner,Tim Lapangan,MUA,Dekorasi')->group(function () {
         Route::get('/inventaris', [InventoryController::class, 'index'])->name('inventaris.index');
     });
 
@@ -62,6 +63,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/inventaris/barang', [InventoryController::class, 'simpanBarang'])->name('inventaris.barang.simpan');
         Route::post('/inventaris/keluar', [InventoryController::class, 'barangKeluar'])->name('inventaris.keluar');
         Route::post('/inventaris/kembali', [InventoryController::class, 'barangKembali'])->name('inventaris.kembali');
+        Route::post('/pengguna/{id}/divisi', [UserController::class, 'updateDivisi'])->name('pengguna.divisi');
     });
 
     Route::middleware('role:Administrator,Admin,Pemilik,Owner')->group(function () {

@@ -234,10 +234,34 @@ class BookingController extends Controller
             ->orderByDesc('id_penugasan')
             ->get();
 
+        $belumDiterimaCount = $tugas
+            ->filter(fn ($t) => empty($t->diterima_pada) && ($t->pesanan?->status_pesanan === 'Booked'))
+            ->count();
+
         return view('booking.jadwal_tim', [
-            'user'  => $user,
-            'tugas' => $tugas,
+            'user'               => $user,
+            'tugas'              => $tugas,
+            'belumDiterimaCount' => $belumDiterimaCount,
         ]);
+    }
+
+    public function terimaTugas($id)
+    {
+        $user = Auth::user();
+        $tugas = PenugasanTim::findOrFail($id);
+
+        // Kunci backend: staf hanya bisa mengonfirmasi tugas miliknya sendiri
+        if ((int) $tugas->id_user !== (int) $user->id_user) {
+            abort(403, 'Akses ditolak: Anda hanya dapat mengonfirmasi tugas milik Anda sendiri.');
+        }
+
+        if (empty($tugas->diterima_pada)) {
+            $tugas->diterima_pada = Carbon::now();
+            $tugas->save();
+        }
+
+        return redirect()->route('jadwal.tim')
+            ->with('success', 'Tugas berhasil dikonfirmasi. Terima kasih.');
     }
 
     public function orderCustomer(Request $request)

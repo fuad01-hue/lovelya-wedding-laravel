@@ -11,6 +11,7 @@ class UserController extends Controller
 {
     private const OWNER_ROLES = ['Pemilik', 'Owner'];
     private const MANAGER_ROLES = ['Administrator', 'Admin', 'Pemilik', 'Owner'];
+    private const TIM_LAPANGAN_ROLES = ['Tim Lapangan', 'MUA', 'Dekorasi'];
 
     private function authorizeManager(): void
     {
@@ -22,9 +23,24 @@ class UserController extends Controller
         );
     }
 
+    private function authorizeOwner(): void
+    {
+        $user = Auth::user();
+        abort_unless(
+            $user && $user->hasRole(self::OWNER_ROLES),
+            403,
+            'Akses ditolak: Hanya Owner yang dapat melakukan aksi ini.'
+        );
+    }
+
     private function isOwnerRole(?string $peran): bool
     {
         return in_array($peran, self::OWNER_ROLES, true);
+    }
+
+    private function isTimLapanganRole(?string $peran): bool
+    {
+        return in_array($peran, self::TIM_LAPANGAN_ROLES, true);
     }
 
     public function index()
@@ -41,33 +57,58 @@ class UserController extends Controller
 
     public function simpan(Request $request)
     {
-        $this->authorizeManager();
+        $this->authorizeOwner();
+
+        $peran = trim((string) $request->input('peran'));
+        $isTimLapangan = $this->isTimLapanganRole($peran);
 
         $request->validate([
             'nama_lengkap' => 'required|string|max:100',
             'username'     => 'required|string|max:50|unique:pengguna,username',
             'password'     => 'required|string|min:6',
             'peran'        => 'required|string|max:50',
+            'divisi'       => $isTimLapangan ? 'required|in:Dekor,MUA' : 'nullable|in:Dekor,MUA',
+        ], [
+            'divisi.required' => 'Divisi wajib dipilih untuk akun Tim Lapangan.',
+            'divisi.in'       => 'Divisi harus bernilai Dekor atau MUA.',
         ]);
 
-        $peran = trim((string) $request->input('peran'));
-        $currentUser = Auth::user();
-        $isOwner = $currentUser && $currentUser->hasRole(self::OWNER_ROLES);
-
-        if ($this->isOwnerRole($peran) && !$isOwner) {
-            abort(403, 'Akses ditolak: Admin tidak diizinkan membuat akun dengan peran Owner.');
-        }
+        $divisi = $isTimLapangan ? trim((string) $request->input('divisi')) : null;
 
         Pengguna::create([
-            'nama_lengkap'  => trim($request->input('nama_lengkap')),
-            'username'      => trim($request->input('username')),
-            'password_hash' => Hash::make($request->input('password')),
+            'nama_lengkap'  => trim((string) $request->input('nama_lengkap')),
+            'username'      => trim((string) $request->input('username')),
+            'password_hash' => Hash::make((string) $request->input('password')),
             'peran'         => $peran,
+            'divisi'        => $divisi,
             'sub_peran'     => $request->input('sub_peran'),
             'status_aktif'  => 1,
         ]);
 
         return redirect()->route('pengguna.index')->with('success', 'Pengguna baru berhasil ditambahkan.');
+    }
+
+    public function updateDivisi(Request $request, $id)
+    {
+        $this->authorizeOwner();
+
+        $request->validate([
+            'divisi' => 'required|in:Dekor,MUA',
+        ], [
+            'divisi.required' => 'Divisi wajib dipilih.',
+            'divisi.in'       => 'Divisi harus bernilai Dekor atau MUA.',
+        ]);
+
+        $targetUser = Pengguna::findOrFail($id);
+
+        if (!$this->isTimLapanganRole($targetUser->peran)) {
+            return redirect()->route('pengguna.index')->with('danger', 'Divisi hanya dapat diatur untuk akun Tim Lapangan.');
+        }
+
+        $targetUser->divisi = trim((string) $request->input('divisi'));
+        $targetUser->save();
+
+        return redirect()->route('pengguna.index')->with('success', 'Divisi pengguna berhasil diperbarui.');
     }
 
     public function toggle($id)

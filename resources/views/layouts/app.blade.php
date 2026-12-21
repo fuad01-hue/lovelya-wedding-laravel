@@ -174,9 +174,11 @@
                     <a href="{{ route('pesanan.index') }}" class="lw-nav-link {{ request()->routeIs('pesanan.*') ? 'active' : '' }}">Pesanan</a>
                     <a href="{{ route('pembayaran.index') }}" class="lw-nav-link {{ request()->routeIs('pembayaran.*') ? 'active' : '' }}">Pembayaran</a>
                     <a href="{{ route('master.index') }}" class="lw-nav-link {{ request()->routeIs('master.*') ? 'active' : '' }}">Master</a>
+                @endif
+                @if(Auth::user()->hasRole(['Pemilik', 'Owner']))
                     <a href="{{ route('laporan.index') }}" class="lw-nav-link {{ request()->routeIs('laporan.*') ? 'active' : '' }}">Laporan</a>
                 @endif
-                @if(Auth::user()->hasRole(['Administrator', 'Admin', 'Pemilik', 'Owner']))
+                @if(Auth::user()->hasRole(['Administrator', 'Admin', 'Pemilik', 'Owner', 'Tim Lapangan', 'MUA', 'Dekorasi']))
                     <a href="{{ route('inventaris.index') }}" class="lw-nav-link {{ request()->routeIs('inventaris.*') ? 'active' : '' }}">Inventaris</a>
                 @endif
                 @if(Auth::user()->hasRole(['Administrator', 'Admin', 'Pemilik', 'Owner']))
@@ -222,7 +224,9 @@
         @yield('content')
     </main>
 
-    @include('layouts.whatsapp_float')
+    @if(!Auth::check() || Auth::user()->isCustomer())
+        @include('layouts.whatsapp_float')
+    @endif
     <script src="{{ asset('assets/js/responsive.js') }}"></script>
     @stack('scripts')
 </body>

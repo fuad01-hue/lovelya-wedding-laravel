@@ -121,6 +121,10 @@
         }
     }
     @media (max-width: 640px) {
+        .lw-dash-wrap {
+            padding: 0 12px;
+            margin-top: 16px;
+        }
         .lw-rev-grid,
         .lw-ops-grid {
             grid-template-columns: 1fr;
@@ -130,68 +134,82 @@
 @endpush
 
 @section('content')
+@php
+    $bisaLihatKeuangan = Auth::check() && Auth::user()->hasRole(['Pemilik', 'Owner', 'Administrator', 'Admin']);
+@endphp
+
 <div class="lw-dash-wrap">
     <div class="lw-dash-header">
         <div>
             <h1 class="lw-dash-title">Dashboard Operasional</h1>
-            <p class="lw-dash-sub">Ringkasan pendapatan, pesanan, klien, dan inventaris Lovelya Wedding.</p>
+            <p class="lw-dash-sub">
+                @if($bisaLihatKeuangan)
+                    Ringkasan pendapatan, pesanan, klien, dan inventaris Lovelya Wedding.
+                @else
+                    Ringkasan jadwal acara, klien, dan inventaris operasional Lovelya Wedding.
+                @endif
+            </p>
         </div>
         <div style="font-size: 0.85rem; color: #5C4B43; background: #FFFFFF; border: 1px solid #EDE4DA; padding: 8px 14px; border-radius: 999px;">
             {{ $user->nama_lengkap }} &middot; <strong>{{ $user->role }}</strong>
         </div>
     </div>
 
-    <div class="lw-section-label">Ringkasan Pendapatan</div>
-    <div class="lw-rev-grid">
-        <div class="lw-stat-card">
-            <div class="lw-stat-label">Pendapatan Hari Ini</div>
-            <div class="lw-stat-val green">{{ \App\Support\WeddingConfig::rupiah($ringkasan['pendapatan_hari_ini']) }}</div>
+    @if($bisaLihatKeuangan)
+        <div class="lw-section-label">Ringkasan Pendapatan</div>
+        <div class="lw-rev-grid">
+            <div class="lw-stat-card">
+                <div class="lw-stat-label">Pendapatan Hari Ini</div>
+                <div class="lw-stat-val green">{{ \App\Support\WeddingConfig::rupiah($ringkasan['pendapatan_hari_ini'] ?? 0) }}</div>
+            </div>
+            <div class="lw-stat-card">
+                <div class="lw-stat-label">Pendapatan Minggu Ini</div>
+                <div class="lw-stat-val green">{{ \App\Support\WeddingConfig::rupiah($ringkasan['pendapatan_minggu_ini'] ?? 0) }}</div>
+            </div>
+            <div class="lw-stat-card">
+                <div class="lw-stat-label">Pendapatan Bulan Ini</div>
+                <div class="lw-stat-val green">{{ \App\Support\WeddingConfig::rupiah($ringkasan['pendapatan_bulan_ini'] ?? 0) }}</div>
+            </div>
+            <div class="lw-stat-card highlight">
+                <div class="lw-stat-label">Total Pendapatan Keseluruhan</div>
+                <div class="lw-stat-val green">{{ \App\Support\WeddingConfig::rupiah($ringkasan['total_pendapatan'] ?? 0) }}</div>
+            </div>
         </div>
-        <div class="lw-stat-card">
-            <div class="lw-stat-label">Pendapatan Minggu Ini</div>
-            <div class="lw-stat-val green">{{ \App\Support\WeddingConfig::rupiah($ringkasan['pendapatan_minggu_ini']) }}</div>
-        </div>
-        <div class="lw-stat-card">
-            <div class="lw-stat-label">Pendapatan Bulan Ini</div>
-            <div class="lw-stat-val green">{{ \App\Support\WeddingConfig::rupiah($ringkasan['pendapatan_bulan_ini']) }}</div>
-        </div>
-        <div class="lw-stat-card highlight">
-            <div class="lw-stat-label">Total Pendapatan Keseluruhan</div>
-            <div class="lw-stat-val green">{{ \App\Support\WeddingConfig::rupiah($ringkasan['total_pendapatan']) }}</div>
-        </div>
-    </div>
+    @endif
 
     <div class="lw-section-label">Ringkasan Operasional</div>
     <div class="lw-ops-grid">
         <div class="lw-stat-card">
             <div class="lw-stat-label">Pesanan Aktif (Booked)</div>
-            <div class="lw-stat-val terracotta">{{ $ringkasan['total_pesanan_aktif'] }}</div>
+            <div class="lw-stat-val terracotta">{{ $ringkasan['total_pesanan_aktif'] ?? 0 }}</div>
         </div>
         <div class="lw-stat-card">
             <div class="lw-stat-label">Total Klien Terdaftar</div>
-            <div class="lw-stat-val dark">{{ $ringkasan['total_klien'] }}</div>
+            <div class="lw-stat-val dark">{{ $ringkasan['total_klien'] ?? 0 }}</div>
         </div>
         <div class="lw-stat-card">
             <div class="lw-stat-label">Stok Menipis (&le; 5)</div>
-            <div class="lw-stat-val amber">{{ $ringkasan['stok_menipis'] }}</div>
+            <div class="lw-stat-val amber">{{ $ringkasan['stok_menipis'] ?? 0 }}</div>
         </div>
     </div>
 
-    <div class="lw-section-label">Grafik Tren Pendapatan</div>
-    <div class="lw-charts-grid">
-        <div class="lw-chart-card">
-            <h2 style="margin:0 0 12px; font-size:1.15rem; color:#2C221E;">Pendapatan 7 Hari Terakhir</h2>
-            <div class="lw-chart-box">
-                <canvas id="lwChartHarian"></canvas>
+    @if($bisaLihatKeuangan)
+        <div class="lw-section-label">Grafik Tren Pendapatan</div>
+        <div class="lw-charts-grid">
+            <div class="lw-chart-card">
+                <h2 style="margin:0 0 12px; font-size:1.15rem; color:#2C221E;">Pendapatan 7 Hari Terakhir</h2>
+                <div class="lw-chart-box">
+                    <canvas id="lwChartHarian"></canvas>
+                </div>
+            </div>
+            <div class="lw-chart-card">
+                <h2 style="margin:0 0 12px; font-size:1.15rem; color:#2C221E;">Pendapatan 6 Bulan Terakhir</h2>
+                <div class="lw-chart-box">
+                    <canvas id="lwChartBulanan"></canvas>
+                </div>
             </div>
         </div>
-        <div class="lw-chart-card">
-            <h2 style="margin:0 0 12px; font-size:1.15rem; color:#2C221E;">Pendapatan 6 Bulan Terakhir</h2>
-            <div class="lw-chart-box">
-                <canvas id="lwChartBulanan"></canvas>
-            </div>
-        </div>
-    </div>
+    @endif
 
     <div class="lw-table-card">
         <h2 style="margin:0 0 14px; font-size:1.4rem; color:#2C221E;">Jadwal Pesanan Terbaru</h2>
@@ -203,7 +221,9 @@
                     <th style="padding:10px 8px;">Klien</th>
                     <th style="padding:10px 8px;">Paket</th>
                     <th style="padding:10px 8px;">Status</th>
-                    <th style="padding:10px 8px;">Pembayaran</th>
+                    @if($bisaLihatKeuangan)
+                        <th style="padding:10px 8px;">Pembayaran</th>
+                    @endif
                 </tr>
             </thead>
             <tbody>
@@ -218,14 +238,16 @@
                             {{ $row->status_pesanan }}
                         </span>
                     </td>
-                    <td style="padding:10px 8px;">
-                        <span class="lw-badge {{ $row->status_pembayaran === 'Lunas' ? 'lw-badge-ok' : 'lw-badge-warn' }}">
-                            {{ $row->status_pembayaran }}
-                        </span>
-                    </td>
+                    @if($bisaLihatKeuangan)
+                        <td style="padding:10px 8px;">
+                            <span class="lw-badge {{ $row->status_pembayaran === 'Lunas' ? 'lw-badge-ok' : 'lw-badge-warn' }}">
+                                {{ $row->status_pembayaran }}
+                            </span>
+                        </td>
+                    @endif
                 </tr>
                 @empty
-                <tr><td colspan="6" style="padding:14px 8px; text-align:center; color:#5C4B43;">Belum ada pesanan.</td></tr>
+                <tr><td colspan="{{ $bisaLihatKeuangan ? 6 : 5 }}" style="padding:14px 8px; text-align:center; color:#5C4B43;">Belum ada pesanan.</td></tr>
                 @endforelse
             </tbody>
         </table>
@@ -233,6 +255,7 @@
 </div>
 @endsection
 
+@if($bisaLihatKeuangan)
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script>
@@ -277,9 +300,9 @@
         new Chart(ctxHarian, {
             type: 'bar',
             data: {
-                labels: @json($chartHarianLabels),
+                labels: @json($chartHarianLabels ?? []),
                 datasets: [{
-                    data: @json($chartHarianData),
+                    data: @json($chartHarianData ?? []),
                     backgroundColor: '#9e472a',
                     borderRadius: 8,
                     maxBarThickness: 38
@@ -294,9 +317,9 @@
         new Chart(ctxBulanan, {
             type: 'line',
             data: {
-                labels: @json($chartBulananLabels),
+                labels: @json($chartBulananLabels ?? []),
                 datasets: [{
-                    data: @json($chartBulananData),
+                    data: @json($chartBulananData ?? []),
                     borderColor: '#9e472a',
                     backgroundColor: 'rgba(214, 174, 102, 0.22)',
                     borderWidth: 2.5,
@@ -312,3 +335,4 @@
 })();
 </script>
 @endpush
+@endif

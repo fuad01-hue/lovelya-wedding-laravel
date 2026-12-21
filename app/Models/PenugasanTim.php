@@ -14,6 +14,7 @@ class PenugasanTim extends Model
         'id_pesanan',
         'id_user',
         'peran_penugasan',
+        'diterima_pada',
     ];
 
     public function pengguna()

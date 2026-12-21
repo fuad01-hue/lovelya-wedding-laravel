@@ -280,25 +280,105 @@
 
     <div class="det-card">
         <h2 style="margin:0 0 12px; font-size:1.25rem;">Penugasan Tim Lapangan</h2>
-        <form action="{{ route('pesanan.assign_tim', $pesanan->id_pesanan) }}" method="POST" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+
+        @if($pesanan->status_pembayaran === 'Belum Bayar' && $pesanan->status_pesanan !== 'Dibatalkan')
+            <div style="margin-bottom:14px; padding:10px 14px; border-radius:10px; background:#f4ebe7; border:1px solid #e4d0c7; color:#7c3424; font-size:0.88rem; font-weight:500;">
+                Perhatian: Pesanan belum DP. Pastikan jadwal tetap aman sebelum menugaskan tim ke lapangan.
+            </div>
+        @endif
+
+        <form action="{{ route('pesanan.assign_tim', $pesanan->id_pesanan) }}" method="POST" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px; align-items:flex-end;">
             @csrf
-            <select name="id_user" required style="min-height:44px; padding:8px; border:1px solid #C8B8A8; border-radius:8px; background:#FFF;">
-                @foreach($timList as $t)
-                    <option value="{{ $t->id_user }}">{{ $t->nama_lengkap }} ({{ $t->peran }})</option>
-                @endforeach
-            </select>
-            <input type="text" name="peran_penugasan" placeholder="Peran tugas (mis. MUA Utama)" required style="min-height:44px; padding:8px 12px; border:1px solid #C8B8A8; border-radius:8px;">
+            <div style="flex:1 1 220px; min-width:0;">
+                <label for="assign_user" style="display:block; font-size:0.82rem; color:#4A3B34; margin-bottom:4px;">Pilih Staf</label>
+                <select id="assign_user" name="id_user" required class="det-input" style="cursor:pointer;">
+                    @foreach($timList as $t)
+                        <option value="{{ $t->id_user }}">
+                            {{ $t->nama_lengkap }} ({{ $t->divisi ? $t->divisi : $t->peran }})
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            <div style="flex:1 1 220px; min-width:0;">
+                <label for="assign_peran" style="display:block; font-size:0.82rem; color:#4A3B34; margin-bottom:4px;">Peran Tugas</label>
+                <input id="assign_peran" type="text" name="peran_penugasan" placeholder="Contoh: MUA Utama atau Tim Dekor" required class="det-input">
+            </div>
             <button type="submit" class="det-btn" style="background:#9e472a; color:#FFFFFF;">Tugaskan</button>
         </form>
-        <ul style="margin:0; padding-left:18px;">
-            @forelse($pesanan->penugasanTim as $pt)
-                <li>{{ $pt->pengguna->nama_lengkap ?? '-' }}: {{ $pt->peran_penugasan }}</li>
-            @empty
-                <li>Belum ada tim yang ditugaskan.</li>
-            @endforelse
-        </ul>
+
+        @if($pesanan->penugasanTim->isEmpty())
+            <p style="margin:0; color:#5C4B43; font-size:0.9rem;">Belum ada tim yang ditugaskan.</p>
+        @else
+            <div style="overflow-x:auto;">
+                <table style="width:100%; min-width:600px; border-collapse:collapse; font-size:0.88rem; color:#2C221E;">
+                    <thead>
+                        <tr style="border-bottom:2px solid #EDE4DA; text-align:left;">
+                            <th style="padding:10px 8px;">Staf &amp; Divisi</th>
+                            <th style="padding:10px 8px;">Peran Tugas</th>
+                            <th style="padding:10px 8px;">Status Konfirmasi</th>
+                            <th style="padding:10px 8px;">Kirim Info WA</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($pesanan->penugasanTim as $pt)
+                            @php
+                                $staf = $pt->pengguna;
+                                $sudahDiterima = !empty($pt->diterima_pada);
+
+                                // Normalisasi nomor WA Indonesia (08xx -> 628xx)
+                                $rawWa = preg_replace('/[^0-9]/', '', (string) ($staf->no_wa ?? ''));
+                                if (str_starts_with($rawWa, '0')) {
+                                    $rawWa = '62' . substr($rawWa, 1);
+                                } elseif (str_starts_with($rawWa, '8')) {
+                                    $rawWa = '62' . $rawWa;
+                                }
+
+                                $waStafUrl = null;
+                                if (strlen($rawWa) >= 10) {
+                                    $pesanWa = "Halo " . ($staf->nama_lengkap ?? 'Tim') . ", Anda mendapat penugasan acara Lovelya Wedding:\n"
+                                        . "- Pesanan: #" . $pesanan->id_pesanan . "\n"
+                                        . "- Klien: " . ($pesanan->klien->nama_klien ?? '-') . "\n"
+                                        . "- Paket: " . ($pesanan->paket->nama_paket ?? ('Paket #' . $pesanan->id_paket)) . "\n"
+                                        . "- Tanggal: " . \App\Support\WeddingConfig::tanggalIndo($pesanan->tanggal_acara) . "\n"
+                                        . "- Slot: " . $pesanan->slot_waktu . "\n"
+                                        . "- Lokasi: " . $pesanan->lokasi_acara . "\n"
+                                        . "- Tugas: " . $pt->peran_penugasan . "\n\n"
+                                        . "Mohon buka web Lovelya Wedding dan klik Terima Tugas untuk konfirmasi.";
+                                    $waStafUrl = 'https://wa.me/' . $rawWa . '?text=' . rawurlencode($pesanWa);
+                                }
+                            @endphp
+                            <tr style="border-bottom:1px solid #F4EDE4;">
+                                <td style="padding:10px 8px;">
+                                    <div style="font-weight:600;">{{ $staf->nama_lengkap ?? '-' }}</div>
+                                    @if(!empty($staf?->divisi))
+                                        <div style="font-size:0.8rem; color:#5C4B43;">Divisi {{ $staf->divisi }}</div>
+                                    @endif
+                                </td>
+                                <td style="padding:10px 8px;">{{ $pt->peran_penugasan }}</td>
+                                <td style="padding:10px 8px;">
+                                    @if($sudahDiterima)
+                                        <span class="det-badge" style="background:#e8f3ec; color:#135E32; border:1px solid #c6e0cf;">Sudah Diterima</span>
+                                        <div style="font-size:0.78rem; color:#5C4B43; margin-top:4px;">{{ \Carbon\Carbon::parse($pt->diterima_pada)->format('d/m/Y H:i') }}</div>
+                                    @else
+                                        <span class="det-badge" style="background:#f4ebe7; color:#7c3424; border:1px solid #e4d0c7;">Menunggu Konfirmasi</span>
+                                    @endif
+                                </td>
+                                <td style="padding:10px 8px;">
+                                    @if($waStafUrl)
+                                        <a href="{{ $waStafUrl }}" target="_blank" rel="noopener noreferrer" class="det-btn" style="background:#135E32; color:#FFFFFF; font-size:0.84rem; padding:0 14px;">
+                                            Kirim Tugas ke WA
+                                        </a>
+                                    @else
+                                        <span style="font-size:0.82rem; color:#5C4B43;">No. WA belum diisi</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
     </div>
-</div>
 
 @if($pesanan->status_pesanan !== 'Dibatalkan' && $pesanan->status_pembayaran === 'DP' && $isOwner)
 <div class="modal-backdrop" id="ownerCancelModal" role="dialog" aria-modal="true" aria-labelledby="ownerCancelTitle">

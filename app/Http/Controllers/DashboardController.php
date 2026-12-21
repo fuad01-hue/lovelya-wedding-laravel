@@ -23,6 +23,18 @@ class DashboardController extends Controller
     public function index()
     {
         $user = Auth::user();
+        $bisaLihatKeuangan = $user && $user->hasRole(['Pemilik', 'Owner', 'Administrator', 'Admin']);
+
+        if (!$bisaLihatKeuangan) {
+            $ringkasan['pendapatan_hari_ini'] = 0;
+            $ringkasan['pendapatan_minggu_ini'] = 0;
+            $ringkasan['pendapatan_bulan_ini'] = 0;
+            $ringkasan['total_pendapatan'] = 0;
+            $chartHarianLabels = [];
+            $chartHarianData = [];
+            $chartBulananLabels = [];
+            $chartBulananData = [];
+        }
 
         if ($user->isCustomer()) {
             $paketList = PaketLayanan::getCatalog();
@@ -44,6 +56,7 @@ class DashboardController extends Controller
                 'paketList'      => $paketList,
                 'jadwalTerisi'   => $jadwalTerisi,
                 'riwayatPesanan' => $riwayatPesanan,
+                'bisaLihatKeuangan' => $bisaLihatKeuangan,
             ]);
         }
 
@@ -96,6 +109,7 @@ class DashboardController extends Controller
             'chartHarianData'    => $chartHarianData,
             'chartBulananLabels' => $chartBulananLabels,
             'chartBulananData'   => $chartBulananData,
+            'bisaLihatKeuangan'  => $bisaLihatKeuangan,
         ]);
     }
 
@@ -110,6 +124,7 @@ class DashboardController extends Controller
             'user'      => Auth::user(),
             'paket'     => $paket,
             'paketList' => PaketLayanan::getCatalog(),
+            'bisaLihatKeuangan'  => $bisaLihatKeuangan,
         ]);
     }
 }
