@@ -31,9 +31,10 @@
         }
         .lw-navbar-inner {
             width: 100%;
+            max-width: 1640px;
             box-sizing: border-box;
             margin: 0 auto;
-            padding: 10px 36px;
+            padding: 10px 48px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -123,9 +124,11 @@
             outline-offset: 2px;
         }
         .lw-flash {
-            max-width: 1200px;
+            width: 100%;
+            max-width: 1640px;
+            box-sizing: border-box;
             margin: 16px auto 0;
-            padding: 0 20px;
+            padding: 0 48px;
         }
         .lw-alert {
             padding: 12px 16px;
@@ -141,6 +144,9 @@
             .lw-navbar-inner {
                 padding: 8px 14px;
                 gap: 8px;
+            }
+            .lw-flash {
+                padding: 0 14px;
             }
             .lw-user-area {
                 width: 100%;

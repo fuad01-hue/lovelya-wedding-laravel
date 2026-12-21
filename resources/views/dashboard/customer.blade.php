@@ -6,9 +6,10 @@
 <style>
     .cust-shell {
         width: 100%;
+        max-width: 1640px;
         box-sizing: border-box;
         margin: 0 auto;
-        padding: 24px 36px 56px;
+        padding: 24px 48px 56px;
     }
     .cust-hero {
         background: #FFFFFF;
@@ -105,7 +106,7 @@
         padding: 0 10px;
     }
     @media (max-width: 768px) {
-        .cust-shell { padding: 16px 12px 48px; }
+        .cust-shell { padding: 16px 14px 48px; }
         .cust-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
         .cust-card-img { height: 135px; }
         .cust-card-body { padding: 12px; }

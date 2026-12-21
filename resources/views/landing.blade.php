@@ -362,12 +362,16 @@ $services = [
 
         /* Service Cards */
         .services-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: stretch;
             gap: 20px;
             padding: 8px 0 16px;
         }
         .service-card {
+            box-sizing: border-box;
+            flex: 0 0 calc((100% - 40px) / 3);
             background: var(--bg-surface);
             border: 1px solid rgba(58, 42, 28, 0.08);
             border-radius: 18px;
@@ -436,6 +440,7 @@ $services = [
         .service-actions {
             display: flex;
             gap: 8px;
+            margin-top: auto;
         }
         .service-actions .btn {
             flex: 1;
@@ -640,12 +645,14 @@ $services = [
             color: #b7afa5;
         }
 
+        @media (max-width: 1023px) {
+            .service-card {
+                flex: 0 0 calc((100% - 20px) / 2);
+            }
+        }
         @media (max-width: 960px) {
             .hero-grid {
                 grid-template-columns: 1fr;
-            }
-            .services-grid {
-                grid-template-columns: repeat(2, 1fr);
             }
         }
         @media (max-width: 768px) {
@@ -718,13 +725,17 @@ $services = [
                 white-space: nowrap;
                 flex-shrink: 0;
             }
-            .services-grid,
             .gallery-grid,
             .steps-grid {
                 grid-template-columns: 1fr;
             }
             .footer {
                 padding-bottom: 5.5rem;
+            }
+        }
+        @media (max-width: 767px) {
+            .service-card {
+                flex: 0 0 100%;
             }
         }
         @media (max-width: 480px) {
