@@ -4,11 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Klien;
 use App\Models\PaketLayanan;
-use App\Models\Pembayaran;
 use App\Models\Pengguna;
 use App\Models\PenugasanTim;
 use App\Models\PesananJadwal;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -20,18 +20,78 @@ class BookingController extends Controller
         'Full Day (08:00 - 21:00)',
     ];
 
-    public function index()
+    public const FILTER_LABELS = [
+        'semua' => 'Semua',
+        'belum_bayar' => 'Belum Bayar',
+        'lewat_batas_dp' => 'Lewat Batas DP',
+        'perlu_pelunasan' => 'Perlu Pelunasan (H-2)',
+        'piutang' => 'Piutang',
+        'lunas' => 'Lunas',
+        'dibatalkan' => 'Dibatalkan',
+    ];
+
+    public function index(Request $request)
     {
-        $pesanan = PesananJadwal::with(['klien', 'paket'])
+        $user = Auth::user();
+        $isOwner = $user && $user->hasRole(['Pemilik', 'Owner']);
+
+        $semuaPesanan = PesananJadwal::with(['klien', 'paket', 'pembayaran'])
             ->orderByDesc('tanggal_acara')
             ->orderByDesc('id_pesanan')
             ->get();
 
+        $counts = [
+            'semua' => $semuaPesanan->count(),
+            'belum_bayar' => 0,
+            'lewat_batas_dp' => 0,
+            'perlu_pelunasan' => 0,
+            'piutang' => 0,
+            'lunas' => 0,
+            'dibatalkan' => 0,
+        ];
+
+        foreach ($semuaPesanan as $item) {
+            $key = $item->status_tindak_lanjut_key;
+            if (array_key_exists($key, $counts)) {
+                $counts[$key]++;
+            }
+        }
+
+        $activeFilter = (string) $request->query('filter', 'semua');
+        if (!array_key_exists($activeFilter, self::FILTER_LABELS)) {
+            $activeFilter = 'semua';
+        }
+
+        $pesananFiltered = $activeFilter === 'semua'
+            ? $semuaPesanan
+            : $semuaPesanan->filter(fn ($item) => $item->status_tindak_lanjut_key === $activeFilter)->values();
+
+        // Ringkasan khusus Owner (tidak dibuka ke Admin)
+        $rekapOwner = null;
+        if ($isOwner) {
+            $rekapOwner = [
+                'total_piutang' => $semuaPesanan
+                    ->where('status_tindak_lanjut_key', 'piutang')
+                    ->sum(fn ($p) => $p->sisa_tagihan),
+                'total_belum_lunas' => $semuaPesanan
+                    ->whereIn('status_tindak_lanjut_key', ['belum_bayar', 'lewat_batas_dp', 'perlu_pelunasan', 'dp_aktif', 'piutang'])
+                    ->sum(fn ($p) => $p->sisa_tagihan),
+                'total_terkumpul' => $semuaPesanan
+                    ->where('status_pesanan', '!=', 'Dibatalkan')
+                    ->sum(fn ($p) => $p->total_dibayar),
+            ];
+        }
+
         return view('booking.index', [
-            'pesananList' => $pesanan,
-            'klienList'   => Klien::orderBy('nama_klien')->get(),
-            'paketList'   => PaketLayanan::getCatalog(),
-            'slots'       => self::SLOTS,
+            'pesananList'  => $pesananFiltered,
+            'klienList'    => Klien::orderBy('nama_klien')->get(),
+            'paketList'    => PaketLayanan::getCatalog(),
+            'slots'        => self::SLOTS,
+            'filterLabels' => self::FILTER_LABELS,
+            'filterCounts' => $counts,
+            'activeFilter' => $activeFilter,
+            'isOwner'      => $isOwner,
+            'rekapOwner'   => $rekapOwner,
         ]);
     }
 
@@ -47,15 +107,16 @@ class BookingController extends Controller
 
         $bentrok = PesananJadwal::where('tanggal_acara', $request->input('tanggal_acara'))
             ->where('slot_waktu', $request->input('slot_waktu'))
-            ->where('status_pesanan', '!=', 'Dibatalkan')
+            ->where('status_pesanan', 'Booked')
             ->exists();
 
         if ($bentrok) {
-            return back()->withInput()->with('danger', 'Jadwal bentrok! Tanggal dan slot waktu tersebut sudah dipesan.');
+            return back()->withInput()->with('danger', 'Jadwal bentrok. Tanggal dan slot waktu tersebut sudah dipesan.');
         }
 
         $paket = PaketLayanan::findCatalogItem((string) $request->input('id_paket'));
         $harga = $paket ? (float) $paket['harga'] : 0;
+        $batasDp = PesananJadwal::hitungBatasDp((string) $request->input('tanggal_acara'), Carbon::now());
 
         PesananJadwal::create([
             'id_klien'          => (int) $request->input('id_klien'),
@@ -67,6 +128,7 @@ class BookingController extends Controller
             'status_pesanan'    => 'Booked',
             'total_tagihan'     => $harga,
             'status_pembayaran' => 'Belum Bayar',
+            'batas_dp'          => $batasDp,
         ]);
 
         return redirect()->route('pesanan.index')->with('success', 'Pesanan baru berhasil disimpan.');
@@ -74,6 +136,9 @@ class BookingController extends Controller
 
     public function detail($id)
     {
+        $user = Auth::user();
+        $isOwner = $user && $user->hasRole(['Pemilik', 'Owner']);
+
         $pesanan = PesananJadwal::with(['klien', 'paket', 'pembayaran', 'penugasanTim.pengguna'])->findOrFail($id);
         $timList = Pengguna::whereIn('peran', ['Tim Lapangan', 'MUA', 'Dekorasi'])
             ->where('status_aktif', 1)
@@ -84,30 +149,65 @@ class BookingController extends Controller
             'pesanan' => $pesanan,
             'timList' => $timList,
             'slots'   => self::SLOTS,
+            'isOwner' => $isOwner,
         ]);
     }
 
     public function update(Request $request, $id)
     {
+        $request->validate([
+            'status_pesanan' => 'nullable|in:Booked,Selesai,Dibatalkan',
+        ]);
+
         $pesanan = PesananJadwal::findOrFail($id);
+        $statusBaru = $request->input('status_pesanan', $pesanan->status_pesanan);
+
+        if ($statusBaru === 'Dibatalkan' && $pesanan->status_pesanan !== 'Dibatalkan') {
+            $user = Auth::user();
+            $isOwner = $user && $user->hasRole(['Pemilik', 'Owner']);
+            if (in_array($pesanan->status_pembayaran, ['DP', 'Lunas'], true) && !$isOwner) {
+                abort(403, 'Hanya Owner yang dapat membatalkan pesanan yang sudah DP atau Lunas.');
+            }
+        }
+
+        // Izinkan mengubah status menjadi Selesai meskipun status bayar masih DP atau Belum Bayar
         $pesanan->update([
             'tanggal_acara'    => $request->input('tanggal_acara', $pesanan->tanggal_acara),
             'slot_waktu'       => $request->input('slot_waktu', $pesanan->slot_waktu),
             'lokasi_acara'     => trim((string) $request->input('lokasi_acara', $pesanan->lokasi_acara)),
             'catatan_dekorasi' => trim((string) $request->input('catatan_dekorasi', $pesanan->catatan_dekorasi)),
-            'status_pesanan'   => $request->input('status_pesanan', $pesanan->status_pesanan),
+            'status_pesanan'   => $statusBaru,
         ]);
 
         return redirect()->route('pesanan.detail', $id)->with('success', 'Data pesanan berhasil diperbarui.');
     }
 
-    public function batalkan($id)
+    public function batalkan(Request $request, $id)
     {
         $pesanan = PesananJadwal::findOrFail($id);
+        $user = Auth::user();
+        $isOwner = $user && $user->hasRole(['Pemilik', 'Owner']);
+
+        // Pembatasan backend wajib: Admin tidak boleh membatalkan pesanan DP atau Lunas
+        if (in_array($pesanan->status_pembayaran, ['DP', 'Lunas'], true) && !$isOwner) {
+            abort(403, 'Akses ditolak. Pesanan yang sudah DP atau Lunas hanya dapat dibatalkan melalui keputusan Owner.');
+        }
+
+        $request->validate([
+            'alasan_batal' => 'required|string|min:5|max:500',
+        ], [
+            'alasan_batal.required' => 'Alasan pembatalan wajib diisi.',
+            'alasan_batal.min' => 'Alasan pembatalan minimal 5 karakter.',
+        ]);
+
+        $alasan = trim((string) $request->input('alasan_batal'));
         $pesanan->status_pesanan = 'Dibatalkan';
+        $pesanan->alasan_batal = $alasan;
+        $pesanan->dibatalkan_pada = Carbon::now();
+        $pesanan->dibatalkan_oleh = $user ? ($user->nama_lengkap . ' (' . $user->peran . ')') : 'Sistem';
         $pesanan->save();
 
-        return redirect()->route('pesanan.index')->with('warning', 'Pesanan #' . $id . ' telah dibatalkan.');
+        return redirect()->route('pesanan.detail', $id)->with('warning', 'Pesanan #' . $id . ' telah dibatalkan.');
     }
 
     public function assignTim(Request $request, $id)
@@ -170,12 +270,12 @@ class BookingController extends Controller
 
         $bentrok = PesananJadwal::where('tanggal_acara', $tanggal)
             ->where('slot_waktu', $slot)
-            ->where('status_pesanan', '!=', 'Dibatalkan')
+            ->where('status_pesanan', 'Booked')
             ->exists();
 
         if ($bentrok) {
             $terpakai = PesananJadwal::where('tanggal_acara', $tanggal)
-                ->where('status_pesanan', '!=', 'Dibatalkan')
+                ->where('status_pesanan', 'Booked')
                 ->pluck('slot_waktu')
                 ->toArray();
             $rekomendasi = array_values(array_diff(self::SLOTS, $terpakai));
@@ -187,8 +287,9 @@ class BookingController extends Controller
 
         $paket = PaketLayanan::findCatalogItem((string) $request->input('id_paket'));
         $harga = $paket ? (float) $paket['harga'] : 0;
+        $batasDp = PesananJadwal::hitungBatasDp((string) $tanggal, Carbon::now());
 
-        $pesanan = DB::transaction(function () use ($request, $harga) {
+        $pesanan = DB::transaction(function () use ($request, $harga, $batasDp) {
             $klien = Klien::create([
                 'nama_klien' => trim($request->input('nama_klien')),
                 'no_telepon' => trim($request->input('no_telepon')),
@@ -205,6 +306,7 @@ class BookingController extends Controller
                 'status_pesanan'    => 'Booked',
                 'total_tagihan'     => $harga,
                 'status_pembayaran' => 'Belum Bayar',
+                'batas_dp'          => $batasDp,
             ]);
         });
 
@@ -214,7 +316,8 @@ class BookingController extends Controller
                 'nama_paket'    => $paket['nama_paket'] ?? 'Paket Pilihan',
                 'tanggal_acara' => $pesanan->tanggal_acara,
                 'slot_waktu'    => $pesanan->slot_waktu,
+                'batas_dp'      => $batasDp->format('d M Y, H:i'),
             ])
-            ->with('success', 'Pesanan Anda berhasil dikirim! Tim kami akan segera menghubungi Anda.');
+            ->with('success', 'Pesanan Anda berhasil dikirim. Silakan konfirmasi DP minimal 30% dalam 24 jam agar jadwal terkunci.');
     }
 }

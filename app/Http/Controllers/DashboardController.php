@@ -7,7 +7,6 @@ use App\Models\Klien;
 use App\Models\PaketLayanan;
 use App\Models\Pembayaran;
 use App\Models\PesananJadwal;
-use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 
@@ -27,16 +26,24 @@ class DashboardController extends Controller
 
         if ($user->isCustomer()) {
             $paketList = PaketLayanan::getCatalog();
-            $jadwalTerisi = PesananJadwal::where('status_pesanan', '!=', 'Dibatalkan')
+            $jadwalTerisi = PesananJadwal::where('status_pesanan', 'Booked')
                 ->where('tanggal_acara', '>=', date('Y-m-d'))
                 ->orderBy('tanggal_acara')
                 ->get(['tanggal_acara', 'slot_waktu'])
                 ->toArray();
 
+            $riwayatPesanan = PesananJadwal::with(['klien', 'paket', 'pembayaran'])
+                ->whereHas('klien', function ($q) use ($user) {
+                    $q->where('nama_klien', $user->nama_lengkap);
+                })
+                ->orderByDesc('id_pesanan')
+                ->get();
+
             return view('dashboard.customer', [
-                'user'         => $user,
-                'paketList'    => $paketList,
-                'jadwalTerisi' => $jadwalTerisi,
+                'user'           => $user,
+                'paketList'      => $paketList,
+                'jadwalTerisi'   => $jadwalTerisi,
+                'riwayatPesanan' => $riwayatPesanan,
             ]);
         }
 

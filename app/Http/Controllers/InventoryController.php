@@ -12,9 +12,22 @@ use Illuminate\Support\Facades\DB;
 
 class InventoryController extends Controller
 {
+    private function authorizeOwner(): void
+    {
+        $user = Auth::user();
+        abort_unless(
+            $user && $user->hasRole(['Pemilik', 'Owner']),
+            403,
+            'Akses ditolak: Hanya Owner yang dapat menambah atau mengubah data inventaris.'
+        );
+    }
+
     public function index()
     {
+        $user = Auth::user();
+
         return view('inventory.index', [
+            'isOwner'        => $user && $user->hasRole(['Pemilik', 'Owner']),
             'barangList'     => BarangInventaris::orderBy('nama_barang')->get(),
             'pergerakanList' => PergerakanBarang::with(['barang', 'pesanan.klien', 'penanggungJawab'])
                 ->orderByDesc('tanggal')
@@ -29,6 +42,8 @@ class InventoryController extends Controller
 
     public function simpanBarang(Request $request)
     {
+        $this->authorizeOwner();
+
         $request->validate([
             'kode_barang' => 'required|string|max:30|unique:barang_inventaris,kode_barang',
             'nama_barang' => 'required|string|max:100',
@@ -50,6 +65,8 @@ class InventoryController extends Controller
 
     public function barangKeluar(Request $request)
     {
+        $this->authorizeOwner();
+
         $request->validate([
             'id_pesanan' => 'required|integer|exists:pesanan_jadwal,id_pesanan',
             'id_barang'  => 'required|integer|exists:barang_inventaris,id_barang',
@@ -83,6 +100,8 @@ class InventoryController extends Controller
 
     public function barangKembali(Request $request)
     {
+        $this->authorizeOwner();
+
         $request->validate([
             'id_pesanan'      => 'required|integer|exists:pesanan_jadwal,id_pesanan',
             'id_barang'       => 'required|integer|exists:barang_inventaris,id_barang',

@@ -28,11 +28,22 @@ class PaymentController extends Controller
 
     public function simpan(Request $request)
     {
+        $rawNominal = (string) $request->input('nominal', '');
+        $trimmedNominal = trim($rawNominal);
+        if (preg_match('/^\d+\.\d{1,2}$/', $trimmedNominal)) {
+            $trimmedNominal = explode('.', $trimmedNominal)[0];
+        }
+        $cleanNominal = ltrim((string) preg_replace('/\D+/', '', $trimmedNominal), '0');
+        $request->merge([
+            'nominal' => $cleanNominal === '' ? null : $cleanNominal,
+        ]);
+
         $request->validate([
             'id_pesanan'        => 'required|integer|exists:pesanan_jadwal,id_pesanan',
             'nominal'           => 'required|numeric|min:1',
             'metode_bayar'      => 'required|in:Tunai,Transfer Bank,QRIS',
             'status_pembayaran' => 'required|in:DP,Pelunasan',
+            'keterangan'        => 'nullable|string|max:255',
         ]);
 
         DB::transaction(function () use ($request) {
@@ -50,14 +61,24 @@ class PaymentController extends Controller
             ]);
 
             $pesanan = PesananJadwal::findOrFail($idPesanan);
+            $totalTagihan = (float) $pesanan->total_tagihan;
             $totalBayar = (float) Pembayaran::where('id_pesanan', $idPesanan)->sum('nominal');
-            if ($totalBayar >= (float) $pesanan->total_tagihan && (float) $pesanan->total_tagihan > 0) {
+
+            if ($totalTagihan > 0 && $totalBayar >= $totalTagihan) {
                 $pesanan->status_pembayaran = 'Lunas';
-            } else {
+            } elseif ($totalTagihan > 0 && $totalBayar >= ($totalTagihan * 0.3)) {
                 $pesanan->status_pembayaran = 'DP';
+            } elseif ($totalBayar > 0 && $pesanan->status_pembayaran === 'Belum Bayar') {
+                // Jika nominal kurang dari 30%, status tetap Belum Bayar sampai minimal DP terpenuhi
+                $pesanan->status_pembayaran = 'Belum Bayar';
             }
             $pesanan->save();
         });
+
+        if ($request->filled('redirect_to_detail')) {
+            return redirect()->route('pesanan.detail', (int) $request->input('id_pesanan'))
+                ->with('success', 'Pembayaran berhasil dicatat dan status tagihan telah diperbarui.');
+        }
 
         return redirect()->route('pembayaran.index')->with('success', 'Pembayaran berhasil dicatat.');
     }

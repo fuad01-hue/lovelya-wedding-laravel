@@ -106,8 +106,8 @@
             background: #9e472a;
             color: #FFFFFF;
             border: none;
-            border-radius: 8px;
-            padding: 0 16px;
+            border-radius: 9999px;
+            padding: 0 20px;
             min-height: 44px;
             font-size: 0.875rem;
             font-weight: 600;
@@ -176,7 +176,7 @@
                     <a href="{{ route('master.index') }}" class="lw-nav-link {{ request()->routeIs('master.*') ? 'active' : '' }}">Master</a>
                     <a href="{{ route('laporan.index') }}" class="lw-nav-link {{ request()->routeIs('laporan.*') ? 'active' : '' }}">Laporan</a>
                 @endif
-                @if(Auth::user()->hasRole(['Administrator', 'Admin', 'Pemilik', 'Owner', 'Gudang', 'Tim Lapangan']))
+                @if(Auth::user()->hasRole(['Administrator', 'Admin', 'Pemilik', 'Owner']))
                     <a href="{{ route('inventaris.index') }}" class="lw-nav-link {{ request()->routeIs('inventaris.*') ? 'active' : '' }}">Inventaris</a>
                 @endif
                 @if(Auth::user()->hasRole(['Administrator', 'Admin', 'Pemilik', 'Owner']))

@@ -54,8 +54,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/laporan', [ReportController::class, 'index'])->name('laporan.index');
     });
 
-    Route::middleware('role:Administrator,Admin,Pemilik,Owner,Gudang,Tim Lapangan')->group(function () {
+    Route::middleware('role:Administrator,Admin,Pemilik,Owner')->group(function () {
         Route::get('/inventaris', [InventoryController::class, 'index'])->name('inventaris.index');
+    });
+
+    Route::middleware('role:Pemilik,Owner')->group(function () {
         Route::post('/inventaris/barang', [InventoryController::class, 'simpanBarang'])->name('inventaris.barang.simpan');
         Route::post('/inventaris/keluar', [InventoryController::class, 'barangKeluar'])->name('inventaris.keluar');
         Route::post('/inventaris/kembali', [InventoryController::class, 'barangKembali'])->name('inventaris.kembali');

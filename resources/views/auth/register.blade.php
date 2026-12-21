@@ -548,6 +548,9 @@
                             <input type="checkbox" name="setuju" required checked>
                             <span>Saya menyetujui <span class="accent-text">syarat penggunaan</span> layanan</span>
                         </label>
+                        <p style="margin:-6px 0 14px; font-size:0.78rem; color:#5e544c; line-height:1.45;">
+                            Metode bayar: Transfer Bank, QRIS (nominal kecil), atau Tunai di studio. DP minimal 30% dalam 24 jam (jadwal belum terkunci sebelum DP diterima), pelunasan maksimal H-2 acara. Pembatalan setelah DP hanya melalui keputusan Owner. Konfirmasi bukti bayar ke WA <a href="https://wa.me/6285178026366" target="_blank" rel="noopener noreferrer" style="color:#135E32; font-weight:600;">+62 851-7802-6366</a>.
+                        </p>
 
                         <button type="submit" class="btn-submit">Buat akun pelanggan</button>
                     </form>
