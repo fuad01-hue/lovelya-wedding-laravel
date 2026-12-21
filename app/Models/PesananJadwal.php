@@ -113,13 +113,13 @@ class PesananJadwal extends Model
 
     public function getNamaPaketTampilAttribute(): string
     {
-        if (!empty($this->paket?->nama_paket)) {
-            return $this->paket->nama_paket;
-        }
-
-        $catalog = \App\Models\PaketLayanan::findCatalogItem((string) $this->id_paket);
+        $catalog = PaketLayanan::findCatalogItem((string) $this->id_paket);
         if (!empty($catalog['nama_paket'])) {
             return $catalog['nama_paket'];
+        }
+
+        if (!empty($this->paket?->nama_paket)) {
+            return $this->paket->nama_paket;
         }
 
         return 'Paket #' . $this->id_paket;

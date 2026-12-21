@@ -304,7 +304,7 @@
                                         <br><small style="color:#5C4B43;">{{ $row->klien->no_telepon }}</small>
                                     @endif
                                 </td>
-                                <td>{{ $row->paket->nama_paket ?? ('Paket #' . $row->id_paket) }}</td>
+                                <td>{{ $row->nama_paket_tampil }}</td>
                                 <td style="font-variant-numeric:tabular-nums;">
                                     <strong>{{ \App\Support\WeddingConfig::rupiah($row->total_tagihan) }}</strong>
                                     @if($row->status_pembayaran !== 'Lunas' && $row->status_pesanan !== 'Dibatalkan')
