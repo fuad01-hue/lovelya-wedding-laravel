@@ -120,11 +120,14 @@ class DashboardController extends Controller
             abort(404, 'Paket layanan yang Anda cari tidak tersedia atau telah dihapus.');
         }
 
+        $user = Auth::user();
+        $bisaLihatKeuangan = $user && $user->hasRole(['Pemilik', 'Owner', 'Administrator', 'Admin']);
+
         return view('paket_detail', [
-            'user'      => Auth::user(),
-            'paket'     => $paket,
-            'paketList' => PaketLayanan::getCatalog(),
-            'bisaLihatKeuangan'  => $bisaLihatKeuangan,
+            'user'              => $user,
+            'paket'             => $paket,
+            'paketList'         => PaketLayanan::getCatalog(),
+            'bisaLihatKeuangan' => $bisaLihatKeuangan,
         ]);
     }
 }
