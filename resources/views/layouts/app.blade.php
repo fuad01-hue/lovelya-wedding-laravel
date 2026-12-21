@@ -7,7 +7,7 @@
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:wght@600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('assets/css/atelier.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}">
     <style>
@@ -41,23 +41,33 @@
             flex-wrap: wrap;
         }
         .lw-brand {
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            gap: 10px;
+            gap: 0.65rem;
             text-decoration: none;
             color: #2C221E;
             min-height: 44px;
+            cursor: pointer;
+            border-radius: 8px;
+        }
+        .lw-brand:focus-visible {
+            outline: 2px solid #9e472a;
+            outline-offset: 3px;
         }
         .lw-brand img {
             height: 36px;
             width: 36px;
+            flex-shrink: 0;
         }
-        .lw-brand-title {
-            font-family: 'Cormorant Garamond', Georgia, serif;
-            font-size: 1.35rem;
-            font-weight: 700;
+        .brand-wordmark {
+            font-family: 'Alex Brush', 'Georgia', serif;
+            font-weight: 400;
+            line-height: 1.05;
+            letter-spacing: 0.015em;
+            font-size: clamp(1.5rem, 2.2vw, 1.9rem);
+            white-space: nowrap;
+            padding-block: 2px;
             color: #2C221E;
-            line-height: 1.1;
         }
         .lw-nav-links {
             display: flex;
@@ -146,9 +156,9 @@
     @auth
     <header class="lw-navbar">
         <div class="lw-navbar-inner">
-            <a href="{{ route('dashboard') }}" class="lw-brand">
-                <img src="{{ asset('assets/img/logo.svg') }}" alt="Logo Lovelya Wedding">
-                <span class="lw-brand-title">Lovelya Wedding</span>
+            <a href="{{ url('/') }}" class="lw-brand">
+                <img src="{{ asset('assets/img/logo.svg') }}" alt="" width="36" height="36">
+                <span class="brand-wordmark">Lovelya Wedding</span>
             </a>
 
             @if(!Auth::user()->isCustomer())

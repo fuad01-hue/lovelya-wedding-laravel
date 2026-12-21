@@ -62,7 +62,7 @@ $services = [
     <title>Lovelya Wedding - Wedding Organizer, Rias Pengantin &amp; Dekorasi Pelaminan</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-cream: #faf6f2;
@@ -121,19 +121,35 @@ $services = [
         .brand {
             display: inline-flex;
             align-items: center;
-            gap: 10px;
+            gap: 0.65rem;
+            min-height: 44px;
             text-decoration: none;
-            font-weight: 700;
-            font-size: 18px;
             color: var(--ink-dark);
             white-space: nowrap;
+            cursor: pointer;
+            border-radius: 8px;
+        }
+        .brand:focus-visible {
+            outline: 2px solid var(--terracotta);
+            outline-offset: 3px;
+        }
+        .brand-wordmark {
+            font-family: 'Alex Brush', 'Georgia', serif;
+            font-weight: 400;
+            line-height: 1.05;
+            letter-spacing: 0.015em;
+            font-size: clamp(1.5rem, 2.2vw, 1.9rem);
+            white-space: nowrap;
+            padding-block: 2px;
+            color: var(--ink-dark);
         }
         .brand img {
-            width: 40px;
-            height: 40px;
+            width: 38px;
+            height: 38px;
             border-radius: 50%;
             object-fit: cover;
             border: 1px solid var(--gold);
+            flex-shrink: 0;
         }
         .nav-links {
             display: flex;
@@ -557,10 +573,9 @@ $services = [
         }
         .footer-grid {
             display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            gap: 24px;
-            align-items: center;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 14px;
         }
         .footer h3 {
             margin: 0 0 6px;
@@ -573,17 +588,41 @@ $services = [
             color: #d6cec4;
             font-size: 14px;
         }
+        .footer-address {
+            font-style: normal;
+            max-width: 34rem;
+            line-height: 1.55;
+            color: #dcd6ca;
+            font-size: 14px;
+            margin: 2px 0 0;
+            overflow-wrap: break-word;
+        }
         .footer-links {
             display: flex;
-            flex-wrap: wrap;
-            gap: 16px;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 2px;
             font-size: 14px;
         }
         .footer-links a {
-            color: #ffffff;
-            text-decoration: none;
-            border-bottom: 1px solid rgba(214, 174, 102, 0.45);
-            padding-bottom: 2px;
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            color: #f5efe8;
+            text-decoration: underline;
+            text-decoration-color: rgba(216, 184, 114, 0.6);
+            text-underline-offset: 4px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: color 0.2s ease, text-decoration-color 0.2s ease;
+        }
+        .footer-links a:hover {
+            color: var(--gold);
+            text-decoration-color: var(--gold);
+        }
+        .footer-links a:focus-visible {
+            outline: 2px solid #d8b872;
+            outline-offset: 3px;
         }
         .footer-copy {
             margin-top: 24px;
@@ -677,7 +716,7 @@ $services = [
                 grid-template-columns: 1fr;
             }
             .footer {
-                padding-bottom: 4.5rem;
+                padding-bottom: 5.5rem;
             }
         }
         @media (max-width: 480px) {
@@ -693,7 +732,10 @@ $services = [
         }
         @media (max-width: 420px) {
             .brand {
-                font-size: 0.92rem;
+                gap: 0.45rem;
+            }
+            .brand-wordmark {
+                font-size: 1.45rem;
             }
             .nav-actions .btn {
                 padding: 0.38rem 0.62rem;
@@ -705,9 +747,9 @@ $services = [
 <body>
     <header class="navbar">
         <div class="container navbar-inner">
-            <a href="{{ route('landing') }}" class="brand">
-                <img src="{{ asset('assets/img/logo.svg') }}" alt="Logo Lovelya Wedding" width="38" height="38">
-                <span>Lovelya Wedding</span>
+            <a href="{{ url('/') }}" class="brand">
+                <img src="{{ asset('assets/img/logo.svg') }}" alt="" width="38" height="38">
+                <span class="brand-wordmark">Lovelya Wedding</span>
             </a>
             <ul class="nav-links">
                 <li><a href="#layanan">Layanan &amp; Harga</a></li>
@@ -845,9 +887,14 @@ $services = [
                     <h3>Lovelya Wedding</h3>
                     <p>Wedding Organizer, Rias Pengantin &amp; Dekorasi Pelaminan</p>
                 </div>
+                <address class="footer-address">
+                    Jl. Medan - Banda Aceh, Blang Crum, Kec. Muara Dua, Kota Lhokseumawe, Aceh 24355
+                </address>
                 <div class="footer-links">
-                    <a href="https://wa.me/6285178026366" target="_blank" rel="noopener">WhatsApp: +62 851-7802-6366</a>
-                    <a href="https://instagram.com/lovelya_rias_pengantin" target="_blank" rel="noopener">Instagram: @lovelya_rias_pengantin</a>
+                    <a href="https://wa.me/6285178026366" target="_blank" rel="noopener noreferrer">WhatsApp 1: +62 851-7802-6366</a>
+                    {{-- // TODO: Konfirmasi apakah nomor telepon Google Maps (+62 852-6042-4317) ini aktif di WhatsApp --}}
+                    <a href="https://wa.me/6285178026366" target="_blank" rel="noopener noreferrer">WhatsApp 2: +62 852-6042-4317</a>
+                    <a href="https://www.instagram.com/lovelya_rias_pengantin" target="_blank" rel="noopener noreferrer">Instagram: @lovelya_rias_pengantin</a>
                 </div>
             </div>
             <div class="footer-copy">

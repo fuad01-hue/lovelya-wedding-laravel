@@ -150,23 +150,6 @@
         </div>
     </section>
 
-    <section aria-label="Informasi Layanan" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; margin-bottom:24px; align-items:stretch;">
-        <div style="background:#FFFFFF; border:1px solid #EDE4DA; border-radius:12px; padding:16px 18px; box-shadow:0 4px 12px rgba(107,68,35,0.05);">
-            <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#9e472a; margin-bottom:4px;">WhatsApp Resmi Admin</div>
-            <div style="font-size:1.05rem; font-weight:700; color:#2C221E; font-variant-numeric:tabular-nums;">+62 851-7802-6366</div>
-            <p style="margin:4px 0 0; font-size:0.86rem; color:#5C4B43; line-height:1.45;">Konsultasi ketersediaan tanggal acara, custom dekorasi, dan konfirmasi pembayaran.</p>
-        </div>
-        <div style="background:#FFFFFF; border:1px solid #EDE4DA; border-radius:12px; padding:16px 18px; box-shadow:0 4px 12px rgba(107,68,35,0.05);">
-            <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#9e472a; margin-bottom:4px;">Instagram Portofolio</div>
-            <div style="font-size:1.05rem; font-weight:700; color:#2C221E;">@lovelya_rias_pengantin</div>
-            <p style="margin:4px 0 0; font-size:0.86rem; color:#5C4B43; line-height:1.45;">Lihat referensi hasil rias pengantin adat, modern, serta dekorasi pelaminan terbaru.</p>
-        </div>
-        <div style="background:#FFFFFF; border:1px solid #EDE4DA; border-radius:12px; padding:16px 18px; box-shadow:0 4px 12px rgba(107,68,35,0.05);">
-            <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#9e472a; margin-bottom:4px;">Alur Pemesanan Singkat</div>
-            <div style="font-size:1.05rem; font-weight:700; color:#2C221E;">4 Langkah Mudah</div>
-            <p style="margin:4px 0 0; font-size:0.86rem; color:#5C4B43; line-height:1.45;">Pilih paket di bawah, cek jadwal, isi form pemesanan, lalu konfirmasi DP ke Admin.</p>
-        </div>
-    </section>
 
     <div class="cust-filter-bar" role="tablist" aria-label="Filter Kategori Layanan">
         <button type="button" class="cust-filter-btn active" data-filter="all">Semua (7)</button>

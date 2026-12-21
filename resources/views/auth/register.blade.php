@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daftar Akun Pelanggan â€” Lovelya Wedding</title>
     <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg?v=13">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&display=swap" rel="stylesheet">
     <style>
         *, *::before, *::after {
             box-sizing: border-box;
@@ -109,16 +112,32 @@
         .brand-mark {
             display: inline-flex;
             align-items: center;
-            gap: 10px;
+            gap: 0.65rem;
+            min-height: 44px;
             text-decoration: none;
             color: #241d19;
-            font-weight: 700;
-            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 8px;
+        }
+        .brand-mark:focus-visible {
+            outline: 2px solid #9e472a;
+            outline-offset: 3px;
+        }
+        .brand-wordmark {
+            font-family: 'Alex Brush', 'Georgia', serif;
+            font-weight: 400;
+            line-height: 1.05;
+            letter-spacing: 0.015em;
+            font-size: clamp(1.5rem, 2.2vw, 1.9rem);
+            white-space: nowrap;
+            padding-block: 2px;
+            color: #241d19;
         }
         .brand-mark img {
             width: 34px;
             height: 34px;
             border-radius: 50%;
+            flex-shrink: 0;
         }
         .top-login-hint {
             font-size: 0.88rem;
@@ -390,6 +409,17 @@
             }
             .top-bar {
                 margin-bottom: 1rem;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+            .brand-mark {
+                gap: 0.45rem;
+            }
+            .brand-wordmark {
+                font-size: 1.45rem;
+            }
+            .top-login-hint {
+                font-size: 0.8rem;
             }
             .form-wrapper {
                 padding: 1.5rem 1.25rem;
@@ -439,9 +469,9 @@
 
         <div class="right-panel">
             <div class="top-bar">
-                <a href="{{ route('landing') }}" class="brand-mark">
-                    <img src="{{ asset('assets/img/logo.svg?v=13') }}" alt="LW">
-                    <span>Lovelya Wedding</span>
+                <a href="{{ url('/') }}" class="brand-mark">
+                    <img src="{{ asset('assets/img/logo.svg?v=13') }}" alt="" width="34" height="34">
+                    <span class="brand-wordmark">Lovelya Wedding</span>
                 </a>
                 <div class="top-login-hint">
                     Sudah punya akun? <a href="{{ route('login') }}">Masuk</a>
