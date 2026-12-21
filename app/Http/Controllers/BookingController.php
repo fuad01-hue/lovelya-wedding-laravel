@@ -114,13 +114,16 @@ class BookingController extends Controller
             return back()->withInput()->with('danger', 'Jadwal bentrok. Tanggal dan slot waktu tersebut sudah dipesan.');
         }
 
-        $paket = PaketLayanan::findCatalogItem((string) $request->input('id_paket'));
-        $harga = $paket ? (float) $paket['harga'] : 0;
+        [$paketId, $paket, $harga] = $this->resolvePaket((string) $request->input('id_paket'));
+        if (!$paket) {
+            return back()->withInput()->with('danger', 'Paket layanan tidak ditemukan. Silakan pilih ulang paket.');
+        }
+
         $batasDp = PesananJadwal::hitungBatasDp((string) $request->input('tanggal_acara'), Carbon::now());
 
         PesananJadwal::create([
             'id_klien'          => (int) $request->input('id_klien'),
-            'id_paket'          => (int) $request->input('id_paket'),
+            'id_paket'          => $paketId,
             'tanggal_acara'     => $request->input('tanggal_acara'),
             'slot_waktu'        => $request->input('slot_waktu'),
             'lokasi_acara'      => trim($request->input('lokasi_acara')),
@@ -309,11 +312,14 @@ class BookingController extends Controller
                 ->with('rekomendasi_slot', $rekomendasi);
         }
 
-        $paket = PaketLayanan::findCatalogItem((string) $request->input('id_paket'));
-        $harga = $paket ? (float) $paket['harga'] : 0;
+        [$paketId, $paket, $harga] = $this->resolvePaket((string) $request->input('id_paket'));
+        if (!$paket) {
+            return back()->withInput()->with('danger', 'Paket layanan tidak ditemukan. Silakan pilih ulang paket.');
+        }
+
         $batasDp = PesananJadwal::hitungBatasDp((string) $tanggal, Carbon::now());
 
-        $pesanan = DB::transaction(function () use ($request, $harga, $batasDp) {
+        $pesanan = DB::transaction(function () use ($request, $paketId, $harga, $batasDp) {
             $klien = Klien::create([
                 'nama_klien' => trim($request->input('nama_klien')),
                 'no_telepon' => trim($request->input('no_telepon')),
@@ -322,7 +328,7 @@ class BookingController extends Controller
 
             return PesananJadwal::create([
                 'id_klien'          => $klien->id_klien,
-                'id_paket'          => (int) $request->input('id_paket'),
+                'id_paket'          => $paketId,
                 'tanggal_acara'     => $request->input('tanggal_acara'),
                 'slot_waktu'        => $request->input('slot_waktu'),
                 'lokasi_acara'      => trim($request->input('lokasi_acara')),
@@ -343,5 +349,23 @@ class BookingController extends Controller
                 'batas_dp'      => $batasDp->format('d M Y, H:i'),
             ])
             ->with('success', 'Pesanan Anda berhasil dikirim. Silakan konfirmasi DP minimal 30% dalam 24 jam agar jadwal terkunci.');
+    }
+
+    /**
+     * Menyamakan ID paket, item katalog, dan harga agar form pelanggan & admin konsisten.
+     *
+     * @return array{0:int, 1:?array, 2:float}
+     */
+    private function resolvePaket(string $rawId): array
+    {
+        $paket = PaketLayanan::findCatalogItem($rawId);
+        if (!$paket) {
+            return [(int) $rawId, null, 0.0];
+        }
+
+        $paketId = (int) ($paket['id_paket'] ?? $paket['id'] ?? $rawId);
+        $harga = (float) ($paket['harga'] ?? 0);
+
+        return [$paketId, $paket, $harga];
     }
 }

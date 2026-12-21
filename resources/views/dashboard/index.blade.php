@@ -232,7 +232,7 @@
                     <td style="padding:10px 8px; white-space:nowrap;">{{ \App\Support\WeddingConfig::tanggalIndo($row->tanggal_acara) }}</td>
                     <td style="padding:10px 8px;">{{ $row->slot_waktu }}</td>
                     <td style="padding:10px 8px; font-weight:500;">{{ $row->klien->nama_klien ?? '-' }}</td>
-                    <td style="padding:10px 8px;">{{ $row->paket->nama_paket ?? ('Paket #' . $row->id_paket) }}</td>
+                    <td style="padding:10px 8px;">{{ $row->nama_paket_tampil }}</td>
                     <td style="padding:10px 8px;">
                         <span class="lw-badge {{ $row->status_pesanan === 'Dibatalkan' ? 'lw-badge-muted' : 'lw-badge-ok' }}">
                             {{ $row->status_pesanan }}

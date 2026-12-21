@@ -166,7 +166,7 @@
                                 <td style="white-space:nowrap;">{{ $t->pesanan->slot_waktu ?? '-' }}</td>
                                 <td>
                                     <div>{{ $t->pesanan->klien->nama_klien ?? '-' }}</div>
-                                    <div class="jt-meta">{{ $t->pesanan->paket->nama_paket ?? '-' }}</div>
+                                    <div class="jt-meta">{{ $t->pesanan?->nama_paket_tampil ?? '-' }}</div>
                                 </td>
                                 <td>{{ $t->pesanan->lokasi_acara ?? '-' }}</td>
                                 <td>{{ $t->peran_penugasan }}</td>

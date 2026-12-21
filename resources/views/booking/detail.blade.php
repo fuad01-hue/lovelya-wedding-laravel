@@ -118,7 +118,7 @@
 
         <div class="det-grid" style="margin-bottom:14px; font-size:0.93rem; color:#2C221E;">
             <div><strong>Klien:</strong><br>{{ $pesanan->klien->nama_klien ?? '-' }} ({{ $pesanan->klien->no_telepon ?? 'No. WA kosong' }})</div>
-            <div><strong>Paket:</strong><br>{{ $pesanan->paket->nama_paket ?? ('Paket #' . $pesanan->id_paket) }}</div>
+            <div><strong>Paket:</strong><br>{{ $pesanan->nama_paket_tampil }}</div>
             <div><strong>Tanggal &amp; Slot:</strong><br>{{ \App\Support\WeddingConfig::tanggalIndo($pesanan->tanggal_acara) }}, {{ $pesanan->slot_waktu }}</div>
             <div><strong>Lokasi:</strong><br>{{ $pesanan->lokasi_acara }}</div>
             <div><strong>Total Tagihan:</strong><br>{{ \App\Support\WeddingConfig::rupiah($pesanan->total_tagihan) }} (Min. DP 30%: {{ \App\Support\WeddingConfig::rupiah($minDp) }})</div>
