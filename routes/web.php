@@ -32,8 +32,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/pesan', [BookingController::class, 'simpanCustomer'])->name('customer.order.simpan');
 
     // Staff / Tim Lapangan Schedule
+    Route::middleware('role:Tim Lapangan,MUA,Dekorasi,Administrator,Admin,Pemilik,Owner')->group(function () {
     Route::get('/jadwal-tim', [BookingController::class, 'jadwalTimLapangan'])->name('jadwal.tim');
     Route::post('/jadwal-tim/{id}/terima', [BookingController::class, 'terimaTugas'])->name('jadwal.tim.terima');
+    });
 
     // Admin & Staff Management Routes
     Route::middleware('role:Administrator,Admin,Pemilik,Owner,Kasir')->group(function () {
