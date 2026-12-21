@@ -125,6 +125,7 @@
         5 => asset('assets/img/pengantin-minang.jpg'),
         6 => asset('assets/img/makeup-wisuda-standard.png'),
         7 => asset('assets/img/photobooth-wedding.jpg'),
+        8 => asset('images/paket-akad-intimate.jpg'),
     ];
 @endphp
 

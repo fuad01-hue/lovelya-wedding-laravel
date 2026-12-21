@@ -49,6 +49,14 @@ $services = [
         'deskripsi' => 'Area photobooth tematik untuk tamu undangan di acara pernikahan maupun pertunangan.',
         'foto' => 'assets/img/photobooth-wedding.jpg',
     ],
+    [
+        'kategori' => 'Paket Bundling',
+        'nama' => 'Paket Akad Nikah Intimate (All-In)',
+        'harga' => 'Rp 6.500.000',
+        'deskripsi' => 'Paket lengkap prosesi sakral: Rias Akad Nikah pengantin, dekorasi backdrop akad minimalis bunga segar/artificial, meja akad, dan sudut photobooth estetik.',
+        'foto' => 'images/paket-akad-intimate.jpg',
+        'label_foto' => 'Intimate Akad',
+    ],
 ];
 @endphp
 <!DOCTYPE html>
@@ -793,6 +801,7 @@ $services = [
                     <button type="button" class="filter-btn" data-filter="Pelaminan">Pelaminan</button>
                     <button type="button" class="filter-btn" data-filter="Rias &amp; Makeup">Rias &amp; Makeup</button>
                     <button type="button" class="filter-btn" data-filter="Dekorasi Tambahan">Dekorasi Tambahan</button>
+                    <button type="button" class="filter-btn" data-filter="Paket Bundling">Paket Bundling</button>
                 </div>
 
                 <div class="services-grid">

@@ -61,6 +61,12 @@ class PaketLayanan extends Model
                 'deskripsi'  => "Dekorasi sudut photobooth estetik untuk area penyambutan tamu di acara wedding maupun tunangan.\n- Termasuk: Backdrop custom, rangkaian bunga sudut, properti foto, dan pencahayaan pendukung.",
                 'harga'      => 1000000,
             ],
+            [
+                'id_paket'   => 8,
+                'nama_paket' => 'Paket Akad Nikah Intimate (All-In)',
+                'deskripsi'  => "Paket lengkap prosesi sakral: Rias Akad Nikah pengantin, dekorasi backdrop akad minimalis bunga segar/artificial, meja akad, dan sudut photobooth estetik.",
+                'harga'      => 6500000,
+            ],
         ];
     }
 

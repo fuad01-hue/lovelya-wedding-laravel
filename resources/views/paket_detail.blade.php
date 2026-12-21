@@ -206,6 +206,7 @@
         5 => asset('assets/img/pengantin-minang.jpg'),
         6 => asset('assets/img/makeup-wisuda-standard.png'),
         7 => asset('assets/img/photobooth-wedding.jpg'),
+        8 => asset('images/paket-akad-intimate.jpg'),
     ];
     $imgSrc = $imgMap[(int) ($paket['id_paket'] ?? 1)] ?? asset('assets/img/pelaminan-sedang.png');
     $waUrl = \App\Support\WeddingConfig::whatsappUrl('Halo Admin Lovelya Wedding, saya tertarik dengan paket: ' . $paket['nama_paket']);
