@@ -481,8 +481,8 @@
                         <input type="hidden" name="jenis_acara" id="jenis_acara" value="{{ old('jenis_acara', 'Pernikahan') }}">
 
                         <div class="field">
-                            <label for="nama">Nama Lengkap</label>
-                            <input type="text" id="nama" name="nama" placeholder="Contoh: Nadia Putri" value="{{ old('nama') }}" required>
+                            <label for="nama_lengkap">Nama Lengkap</label>
+                            <input type="text" id="nama_lengkap" name="nama_lengkap" placeholder="Contoh: Nadia Putri" value="{{ old('nama_lengkap') }}" required>
                             <span class="field-helper">Nama lengkap ini sekaligus digunakan sebagai username saat masuk.</span>
                         </div>
 
@@ -502,14 +502,15 @@
                             <span class="field-helper">Awalan 0 otomatis diganti 62.</span>
                         </div>
 
+                        @php $isAcaraLain = old('jenis_acara') === 'Acara lain'; @endphp
                         <div class="two-col-fields">
                             <div class="field">
-                                <label for="panggilan_wanita" id="label_kiri">Nama panggilan wanita</label>
-                                <input type="text" id="panggilan_wanita" name="panggilan_wanita" placeholder="Adinda" value="{{ old('panggilan_wanita') }}">
+                                <label for="panggilan_wanita" id="label_kiri">{{ $isAcaraLain ? 'Jenis acara' : 'Nama panggilan wanita' }}</label>
+                                <input type="text" id="panggilan_wanita" name="panggilan_wanita" placeholder="{{ $isAcaraLain ? 'Lamaran / Wisuda' : 'Adinda' }}" value="{{ old('panggilan_wanita') }}">
                             </div>
                             <div class="field">
-                                <label for="panggilan_pria" id="label_kanan">Nama panggilan pria</label>
-                                <input type="text" id="panggilan_pria" name="panggilan_pria" placeholder="Rizky" value="{{ old('panggilan_pria') }}">
+                                <label for="panggilan_pria" id="label_kanan">{{ $isAcaraLain ? 'Perkiraan lokasi' : 'Nama panggilan pria' }}</label>
+                                <input type="text" id="panggilan_pria" name="panggilan_pria" placeholder="{{ $isAcaraLain ? 'Gedung / Rumah' : 'Rizky' }}" value="{{ old('panggilan_pria') }}">
                             </div>
                         </div>
 

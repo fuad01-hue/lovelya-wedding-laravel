@@ -78,22 +78,26 @@ class AuthController extends Controller
 
     public function register(Request $request)
     {
+        $namaLengkap = trim((string) $request->input('nama_lengkap'));
+        $request->merge([
+            'nama_lengkap' => $namaLengkap,
+            'username'     => $namaLengkap !== '' ? mb_substr($namaLengkap, 0, 50) : null,
+        ]);
+
         $request->validate([
             'nama_lengkap' => 'required|string|max:100',
-            'username'     => 'required|string|max:50|unique:pengguna,username',
-            'password'     => 'required|string|min:6|confirmed',
+            'username'     => 'nullable|string|max:50|unique:pengguna,username',
+            'password'     => 'required|string|min:6',
         ], [
             'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
-            'username.required'     => 'Username wajib diisi.',
-            'username.unique'       => 'Username sudah digunakan, silakan pilih yang lain.',
+            'username.unique'       => 'Nama lengkap tersebut sudah terdaftar sebagai username, silakan gunakan nama lain.',
             'password.required'     => 'Password wajib diisi.',
             'password.min'          => 'Password minimal 6 karakter.',
-            'password.confirmed'    => 'Konfirmasi password tidak cocok.',
         ]);
 
         $user = Pengguna::create([
-            'nama_lengkap'  => trim($request->input('nama_lengkap')),
-            'username'      => trim($request->input('username')),
+            'nama_lengkap'  => $namaLengkap,
+            'username'      => mb_substr($namaLengkap, 0, 50),
             'password_hash' => Hash::make($request->input('password')),
             'peran'         => 'customer',
             'status_aktif'  => 1,

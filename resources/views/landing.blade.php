@@ -47,7 +47,7 @@ $services = [
         'nama' => 'Dekor Photobooth Wedding & Tunangan',
         'harga' => 'Rp 1.000.000',
         'deskripsi' => 'Area photobooth tematik untuk tamu undangan di acara pernikahan maupun pertunangan.',
-        'foto' => '',
+        'foto' => 'assets/img/photobooth-wedding.jpg',
     ],
 ];
 @endphp
