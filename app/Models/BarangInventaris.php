@@ -14,6 +14,7 @@ class BarangInventaris extends Model
         'kode_barang',
         'nama_barang',
         'kategori',
+        'divisi',
         'jumlah_stok',
         'kondisi',
     ];

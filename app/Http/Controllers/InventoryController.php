@@ -22,18 +22,82 @@ class InventoryController extends Controller
         );
     }
 
-    public function index()
+    public function index(Request $request)
     {
         $user = Auth::user();
+        $semuaBarang = BarangInventaris::orderBy('kode_barang')->orderBy('nama_barang')->get();
+
+        $activeDivisi = (string) $request->query('divisi', 'Semua');
+        if (!in_array($activeDivisi, ['Semua', 'Dekor', 'MUA'], true)) {
+            $activeDivisi = 'Semua';
+        }
+
+        $activeKategori = trim((string) $request->query('kategori', ''));
+        $search = trim((string) $request->query('q', ''));
+
+        $dekorItems = $semuaBarang->filter(fn ($b) => ($b->divisi ?? 'Dekor') === 'Dekor');
+        $muaItems = $semuaBarang->filter(fn ($b) => ($b->divisi ?? 'Dekor') === 'MUA');
+
+        $counts = [
+            'Semua' => $semuaBarang->count(),
+            'Dekor' => $dekorItems->count(),
+            'MUA'   => $muaItems->count(),
+        ];
+
+        $ringkasan = [
+            'Dekor' => [
+                'jenis' => $dekorItems->count(),
+                'stok'  => (int) $dekorItems->sum('jumlah_stok'),
+                'perlu_cek' => $dekorItems->whereIn('kondisi', ['Perlu Perbaikan', 'Rusak'])->count(),
+            ],
+            'MUA' => [
+                'jenis' => $muaItems->count(),
+                'stok'  => (int) $muaItems->sum('jumlah_stok'),
+                'perlu_cek' => $muaItems->whereIn('kondisi', ['Perlu Perbaikan', 'Rusak'])->count(),
+            ],
+        ];
+
+        $sumberKategori = match ($activeDivisi) {
+            'Dekor' => $dekorItems,
+            'MUA'   => $muaItems,
+            default => $semuaBarang,
+        };
+        $kategoriOptions = $sumberKategori->pluck('kategori')->filter()->unique()->sort()->values()->toArray();
+
+        $barangFiltered = $semuaBarang->filter(function ($b) use ($activeDivisi, $activeKategori, $search) {
+            $div = $b->divisi ?? 'Dekor';
+            if ($activeDivisi !== 'Semua' && $div !== $activeDivisi) {
+                return false;
+            }
+            if ($activeKategori !== '' && (string) $b->kategori !== $activeKategori) {
+                return false;
+            }
+            if ($search !== '') {
+                $q = mb_strtolower($search, 'UTF-8');
+                $matchKode = str_contains(mb_strtolower((string) $b->kode_barang, 'UTF-8'), $q);
+                $matchNama = str_contains(mb_strtolower((string) $b->nama_barang, 'UTF-8'), $q);
+                if (!$matchKode && !$matchNama) {
+                    return false;
+                }
+            }
+            return true;
+        })->values();
 
         return view('inventory.index', [
-            'isOwner'        => $user && $user->hasRole(['Pemilik', 'Owner']),
-            'barangList'     => BarangInventaris::orderBy('nama_barang')->get(),
-            'pergerakanList' => PergerakanBarang::with(['barang', 'pesanan.klien', 'penanggungJawab'])
+            'isOwner'         => $user && $user->hasRole(['Pemilik', 'Owner']),
+            'barangList'      => $barangFiltered,
+            'allBarangList'   => $semuaBarang,
+            'counts'          => $counts,
+            'ringkasan'       => $ringkasan,
+            'activeDivisi'    => $activeDivisi,
+            'activeKategori'  => $activeKategori,
+            'kategoriOptions' => $kategoriOptions,
+            'search'          => $search,
+            'pergerakanList'  => PergerakanBarang::with(['barang', 'pesanan.klien', 'penanggungJawab'])
                 ->orderByDesc('tanggal')
                 ->limit(30)
                 ->get(),
-            'pesananList'    => PesananJadwal::with('klien')
+            'pesananList'     => PesananJadwal::with('klien')
                 ->where('status_pesanan', 'Booked')
                 ->orderBy('tanggal_acara')
                 ->get(),
@@ -48,6 +112,7 @@ class InventoryController extends Controller
             'kode_barang' => 'required|string|max:30|unique:barang_inventaris,kode_barang',
             'nama_barang' => 'required|string|max:100',
             'kategori'    => 'required|string|max:60',
+            'divisi'      => 'required|in:Dekor,MUA',
             'jumlah_stok' => 'required|integer|min:0',
             'kondisi'     => 'required|in:Baik,Perlu Perbaikan,Rusak',
         ]);
@@ -56,6 +121,7 @@ class InventoryController extends Controller
             'kode_barang' => trim($request->input('kode_barang')),
             'nama_barang' => trim($request->input('nama_barang')),
             'kategori'    => trim($request->input('kategori')),
+            'divisi'      => $request->input('divisi'),
             'jumlah_stok' => (int) $request->input('jumlah_stok'),
             'kondisi'     => $request->input('kondisi'),
         ]);
