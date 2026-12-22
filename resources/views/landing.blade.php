@@ -586,9 +586,16 @@ $services = [
         }
         .footer-grid {
             display: flex;
+            flex-direction: row;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 32px;
+        }
+        .footer-brand {
+            display: flex;
             flex-direction: column;
             align-items: flex-start;
-            gap: 14px;
+            gap: 10px;
         }
         .footer h3 {
             margin: 0 0 6px;
@@ -622,16 +629,13 @@ $services = [
             align-items: center;
             min-height: 44px;
             color: #f5efe8;
-            text-decoration: underline;
-            text-decoration-color: rgba(216, 184, 114, 0.6);
-            text-underline-offset: 4px;
+            text-decoration: none;
             cursor: pointer;
             border-radius: 6px;
-            transition: color 0.2s ease, text-decoration-color 0.2s ease;
+            transition: color 0.2s ease;
         }
         .footer-links a:hover {
             color: var(--gold);
-            text-decoration-color: var(--gold);
         }
         .footer-links a:focus-visible {
             outline: 2px solid #d8b872;
@@ -736,6 +740,10 @@ $services = [
         @media (max-width: 767px) {
             .service-card {
                 flex: 0 0 100%;
+            }
+            .footer-grid {
+                flex-direction: column;
+                gap: 18px;
             }
         }
         @media (max-width: 480px) {
@@ -903,13 +911,15 @@ $services = [
     <footer id="kontak" class="footer">
         <div class="container">
             <div class="footer-grid">
-                <div>
-                    <h3>Lovelya Wedding</h3>
-                    <p>Wedding Organizer, Rias Pengantin &amp; Dekorasi Pelaminan</p>
+                <div class="footer-brand">
+                    <div>
+                        <h3>Lovelya Wedding</h3>
+                        <p>Wedding Organizer, Rias Pengantin &amp; Dekorasi Pelaminan</p>
+                    </div>
+                    <address class="footer-address">
+                        Jl. Medan - Banda Aceh, Blang Crum, Kec. Muara Dua, Kota Lhokseumawe, Aceh 24355
+                    </address>
                 </div>
-                <address class="footer-address">
-                    Jl. Medan - Banda Aceh, Blang Crum, Kec. Muara Dua, Kota Lhokseumawe, Aceh 24355
-                </address>
                 <div class="footer-links">
                     <a href="https://wa.me/6285178026366" target="_blank" rel="noopener noreferrer">WhatsApp 1: +62 851-7802-6366</a>
                     {{-- // TODO: Konfirmasi apakah nomor telepon Google Maps (+62 852-6042-4317) ini aktif di WhatsApp --}}
