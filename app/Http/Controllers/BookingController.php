@@ -38,7 +38,6 @@ class BookingController extends Controller
         $isOwner = $user && $user->hasRole(['Pemilik', 'Owner']);
 
         $semuaPesanan = PesananJadwal::with(['klien', 'paket', 'pembayaran'])
-            ->orderByDesc('tanggal_acara')
             ->orderByDesc('id_pesanan')
             ->get();
 

@@ -78,7 +78,7 @@ class DashboardController extends Controller
         ];
 
         $jadwalSemua = PesananJadwal::with(['klien', 'paket'])
-            ->orderByDesc('tanggal_acara')
+            ->orderByDesc('id_pesanan')
             ->get();
 
         // Grafik 1: Pendapatan 7 Hari Terakhir
