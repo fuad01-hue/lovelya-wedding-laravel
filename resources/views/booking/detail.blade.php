@@ -89,7 +89,11 @@
 @php
     $waLink = $pesanan->follow_up_wa_url;
     $batasDp = $pesanan->batas_dp_efektif;
-    $minDp = (float) $pesanan->total_tagihan * 0.3;
+    $dpDefault = (int) ceil((float) $pesanan->total_tagihan * 0.30);
+    $sisaDefault = max(0, (int) round((float) $pesanan->sisa_tagihan));
+    $rencanaNominal = $pesanan->nominal_rencana_dp !== null ? (int) round((float) $pesanan->nominal_rencana_dp) : $dpDefault;
+    $rencanaPersen = $pesanan->persen_dp ?? ($pesanan->skema_pembayaran === 'lunas' ? 100 : 30);
+    $rencanaLabel = $pesanan->skema_pembayaran === 'lunas' ? 'Lunas 100%' : ('DP ' . $rencanaPersen . '%');
 @endphp
 
 <div class="det-shell">
@@ -121,7 +125,7 @@
             <div><strong>Paket:</strong><br>{{ $pesanan->nama_paket_tampil }}</div>
             <div><strong>Tanggal &amp; Slot:</strong><br>{{ \App\Support\WeddingConfig::tanggalIndo($pesanan->tanggal_acara) }}, {{ $pesanan->slot_waktu }}</div>
             <div><strong>Lokasi:</strong><br>{{ $pesanan->lokasi_acara }}</div>
-            <div><strong>Total Tagihan:</strong><br>{{ \App\Support\WeddingConfig::rupiah($pesanan->total_tagihan) }} (Min. DP 30%: {{ \App\Support\WeddingConfig::rupiah($minDp) }})</div>
+            <div><strong>Total Tagihan:</strong><br>{{ \App\Support\WeddingConfig::rupiah($pesanan->total_tagihan) }} (Rencana: {{ $rencanaLabel }} = {{ \App\Support\WeddingConfig::rupiah($rencanaNominal) }})</div>
             <div><strong>Sudah Dibayar / Sisa:</strong><br>{{ \App\Support\WeddingConfig::rupiah($pesanan->total_dibayar) }} / <strong>{{ \App\Support\WeddingConfig::rupiah($pesanan->sisa_tagihan) }}</strong></div>
             <div><strong>Status DB:</strong><br>Pesanan: {{ $pesanan->status_pesanan }} | Bayar: {{ $pesanan->status_pembayaran }}</div>
             <div>
@@ -197,7 +201,28 @@
                 </div>
                 <div>
                     <label for="nominal" style="display:block; font-size:0.84rem; margin-bottom:4px;">Nominal (Rp)</label>
-                    <input id="nominal" type="number" name="nominal" min="1" step="1000" placeholder="Contoh: 1500000" required class="det-input">
+                    <input id="nominal"
+                           type="number"
+                           name="nominal"
+                           min="{{ $dpDefault }}"
+                           max="{{ $sisaDefault > 0 ? $sisaDefault : '' }}"
+                           step="1"
+                           value="{{ old('nominal', $rencanaNominal) }}"
+                           data-dp="{{ $dpDefault }}"
+                           data-rencana="{{ $rencanaNominal }}"
+                           data-sisa="{{ $sisaDefault }}"
+                           data-sudah-bayar="{{ (int) round((float) $pesanan->total_dibayar) }}"
+                           aria-describedby="nominal_helper nominal_error"
+                           @error('nominal') aria-invalid="true" style="border-color:#991b1b;" @enderror
+                           placeholder="Contoh: {{ $dpDefault }}"
+                           required
+                           class="det-input">
+                    <div id="nominal_helper" style="margin-top:4px; font-size:0.8rem; color:#5C4B43;">
+                        Minimal DP 30%: {{ \App\Support\WeddingConfig::rupiah($dpDefault) }}
+                    </div>
+                    <div id="nominal_error" role="alert" style="display:@error('nominal') block @else none @enderror; margin-top:4px; font-size:0.8rem; font-weight:600; color:#991b1b;">
+                        @error('nominal') {{ $message }} @enderror
+                    </div>
                 </div>
                 <div>
                     <label for="keterangan" style="display:block; font-size:0.84rem; margin-bottom:4px;">Keterangan (Nama Pengirim / Referensi)</label>
@@ -412,6 +437,62 @@
 @push('scripts')
 <script>
 (function () {
+    var statusBayar = document.getElementById('status_pembayaran');
+    var nominalInput = document.getElementById('nominal');
+    var nominalError = document.getElementById('nominal_error');
+    if (statusBayar && nominalInput) {
+        function formatRp(n) {
+            return 'Rp ' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+        function validateNominal() {
+            var minDp = parseInt(nominalInput.getAttribute('data-dp') || '0', 10);
+            var sisa = parseInt(nominalInput.getAttribute('data-sisa') || '0', 10);
+            var sudah = parseInt(nominalInput.getAttribute('data-sudah-bayar') || '0', 10);
+            var val = parseInt(nominalInput.value || '0', 10);
+            var requireMin = (statusBayar.value === 'DP' || sudah < minDp) && minDp > 0;
+            var msg = '';
+            if (requireMin && val < minDp) {
+                msg = 'Nominal DP minimal 30% dari total tagihan (minimal ' + formatRp(minDp) + ').';
+            } else if (requireMin && sisa >= minDp && val > sisa) {
+                msg = 'Nominal pembayaran tidak boleh melebihi sisa tagihan (maksimal ' + formatRp(sisa) + ').';
+            }
+            if (nominalError) {
+                nominalError.textContent = msg;
+                nominalError.style.display = msg ? 'block' : 'none';
+            }
+            if (msg) {
+                nominalInput.setAttribute('aria-invalid', 'true');
+                nominalInput.style.borderColor = '#991b1b';
+                return false;
+            }
+            nominalInput.removeAttribute('aria-invalid');
+            nominalInput.style.borderColor = '';
+            return true;
+        }
+        statusBayar.addEventListener('change', function () {
+            var val = statusBayar.value === 'DP'
+                ? nominalInput.getAttribute('data-dp')
+                : nominalInput.getAttribute('data-sisa');
+            var minDp = nominalInput.getAttribute('data-dp') || '1';
+            var sudah = parseInt(nominalInput.getAttribute('data-sudah-bayar') || '0', 10);
+            nominalInput.setAttribute('min', (statusBayar.value === 'DP' || sudah < parseInt(minDp, 10)) ? minDp : '1');
+            if (val && parseInt(val, 10) > 0) {
+                nominalInput.value = val;
+            }
+            validateNominal();
+        });
+        nominalInput.addEventListener('input', validateNominal);
+        var payForm = nominalInput.closest('form');
+        if (payForm) {
+            payForm.addEventListener('submit', function (e) {
+                if (!validateNominal()) {
+                    e.preventDefault();
+                    nominalInput.focus();
+                }
+            });
+        }
+    }
+
     var modal = document.getElementById('ownerCancelModal');
     var openBtn = document.getElementById('btnOpenOwnerCancel');
     var closeBtn = document.getElementById('btnCloseOwnerCancel');

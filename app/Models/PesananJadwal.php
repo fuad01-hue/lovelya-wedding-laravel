@@ -21,6 +21,9 @@ class PesananJadwal extends Model
         'status_pesanan',
         'total_tagihan',
         'status_pembayaran',
+        'skema_pembayaran',
+        'persen_dp',
+        'nominal_rencana_dp',
         'batas_dp',
         'alasan_batal',
         'dibatalkan_pada',
@@ -237,12 +240,12 @@ class PesananJadwal extends Model
         $paket = $this->paket->nama_paket ?? ('Paket #' . $this->id_paket);
         $tgl = \App\Support\WeddingConfig::tanggalIndo((string) $this->tanggal_acara);
         $sisa = \App\Support\WeddingConfig::rupiah($this->sisa_tagihan);
-        $minDp = \App\Support\WeddingConfig::rupiah((float) $this->total_tagihan * 0.3);
+        $minDp = \App\Support\WeddingConfig::rupiah(round((float) $this->total_tagihan * 0.30));
 
         $pesan = match ($this->status_tindak_lanjut_key) {
             'perlu_pelunasan', 'piutang' => "Halo {$nama}, kami dari Lovelya Wedding ingin mengingatkan pelunasan untuk pesanan #{$this->id_pesanan} ({$paket}) tanggal {$tgl}. Sisa tagihan: {$sisa}. Mohon konfirmasi bukti pembayaran ke WhatsApp ini. Terima kasih.",
-            'lewat_batas_dp' => "Halo {$nama}, kami dari Lovelya Wedding menginformasikan bahwa batas waktu DP untuk pesanan #{$this->id_pesanan} ({$paket}) tanggal {$tgl} telah lewat. Bila acara tetap dilanjutkan, mohon segera konfirmasi DP minimal {$minDp}. Terima kasih.",
-            default => "Halo {$nama}, kami dari Lovelya Wedding ingin mengingatkan pembayaran DP minimal 30% ({$minDp}) untuk pesanan #{$this->id_pesanan} ({$paket}) tanggal {$tgl} dalam waktu 24 jam agar jadwal dapat terkunci. Terima kasih.",
+            'lewat_batas_dp' => "Halo {$nama}, kami dari Lovelya Wedding menginformasikan bahwa batas waktu DP untuk pesanan #{$this->id_pesanan} ({$paket}) tanggal {$tgl} telah lewat. Bila acara tetap dilanjutkan, mohon segera konfirmasi DP 30% ({$minDp}). Terima kasih.",
+            default => "Halo {$nama}, kami dari Lovelya Wedding ingin mengingatkan pembayaran DP 30% ({$minDp}) untuk pesanan #{$this->id_pesanan} ({$paket}) tanggal {$tgl} dalam waktu 24 jam agar jadwal dapat terkunci. Terima kasih.",
         };
 
         return 'https://wa.me/' . $digits . '?text=' . rawurlencode($pesan);

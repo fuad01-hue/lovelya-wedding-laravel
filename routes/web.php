@@ -30,6 +30,7 @@ Route::middleware('auth')->group(function () {
     // Customer Booking
     Route::get('/pesan', [BookingController::class, 'orderCustomer'])->name('customer.order');
     Route::post('/pesan', [BookingController::class, 'simpanCustomer'])->name('customer.order.simpan');
+    Route::get('/pesanan/{id}/bukti', [BookingController::class, 'bukti'])->name('booking.bukti');
 
     // Staff / Tim Lapangan Schedule
     Route::middleware('role:Tim Lapangan,MUA,Dekorasi,Administrator,Admin,Pemilik,Owner')->group(function () {

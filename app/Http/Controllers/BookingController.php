@@ -283,13 +283,14 @@ class BookingController extends Controller
     public function simpanCustomer(Request $request)
     {
         $request->validate([
-            'nama_klien'    => 'required|string|max:100',
-            'no_telepon'    => 'required|string|max:25',
-            'alamat'        => 'required|string',
-            'id_paket'      => 'required|integer',
-            'tanggal_acara' => 'required|date',
-            'slot_waktu'    => 'required|string',
-            'lokasi_acara'  => 'required|string',
+            'nama_klien'       => 'required|string|max:100',
+            'no_telepon'       => 'required|string|max:25',
+            'alamat'           => 'required|string',
+            'id_paket'         => 'required|integer',
+            'tanggal_acara'    => 'required|date',
+            'slot_waktu'       => 'required|string',
+            'lokasi_acara'     => 'required|string',
+            'skema_pembayaran' => ['required', 'in:dp,lunas'],
         ]);
 
         $tanggal = $request->input('tanggal_acara');
@@ -317,9 +318,42 @@ class BookingController extends Controller
             return back()->withInput()->with('danger', 'Paket layanan tidak ditemukan. Silakan pilih ulang paket.');
         }
 
+        $isRange = stripos((string) ($paket['nama_paket'] ?? ''), 'Pelaminan Tinggi') !== false;
+        $hargaMin = (float) $harga;
+        $hargaMax = $isRange ? 30000000.0 : $hargaMin;
+        $minimalDp = (int) ceil($hargaMin * 0.30);
+        $maksimalBayar = (int) $hargaMax;
+
+        $skema = (string) $request->input('skema_pembayaran', 'dp');
+        if ($skema === 'lunas') {
+            $persenDp = 100;
+            $nominalRencana = $harga;
+        } else {
+            $rawNominal = (string) preg_replace('/\D/', '', (string) $request->input('nominal_dp', ''));
+            $nominalDp = $rawNominal === '' ? 0 : (int) $rawNominal;
+            if ($nominalDp < $minimalDp) {
+                return back()->withInput()->withErrors([
+                    'nominal_dp' => 'Nominal DP minimal 30% (Rp ' . number_format($minimalDp, 0, ',', '.') . ').',
+                ]);
+            }
+            if ($nominalDp > $maksimalBayar) {
+                return back()->withInput()->withErrors([
+                    'nominal_dp' => 'Nominal DP tidak boleh melebihi total paket (Rp ' . number_format($maksimalBayar, 0, ',', '.') . ').',
+                ]);
+            }
+            $nominalRencana = (float) $nominalDp;
+            if (!$isRange && $nominalRencana >= $harga) {
+                $skema = 'lunas';
+                $persenDp = 100;
+                $nominalRencana = $harga;
+            } else {
+                $persenDp = $harga > 0 ? (int) min(100, round(($nominalRencana / $harga) * 100)) : 30;
+            }
+        }
+
         $batasDp = PesananJadwal::hitungBatasDp((string) $tanggal, Carbon::now());
 
-        $pesanan = DB::transaction(function () use ($request, $paketId, $harga, $batasDp) {
+        $pesanan = DB::transaction(function () use ($request, $paketId, $harga, $batasDp, $skema, $persenDp, $nominalRencana) {
             $klien = Klien::create([
                 'nama_klien' => trim($request->input('nama_klien')),
                 'no_telepon' => trim($request->input('no_telepon')),
@@ -327,28 +361,42 @@ class BookingController extends Controller
             ]);
 
             return PesananJadwal::create([
-                'id_klien'          => $klien->id_klien,
-                'id_paket'          => $paketId,
-                'tanggal_acara'     => $request->input('tanggal_acara'),
-                'slot_waktu'        => $request->input('slot_waktu'),
-                'lokasi_acara'      => trim($request->input('lokasi_acara')),
-                'catatan_dekorasi'  => trim((string) $request->input('catatan_dekorasi', '')),
-                'status_pesanan'    => 'Booked',
-                'total_tagihan'     => $harga,
-                'status_pembayaran' => 'Belum Bayar',
-                'batas_dp'          => $batasDp,
+                'id_klien'           => $klien->id_klien,
+                'id_paket'           => $paketId,
+                'tanggal_acara'      => $request->input('tanggal_acara'),
+                'slot_waktu'         => $request->input('slot_waktu'),
+                'lokasi_acara'       => trim($request->input('lokasi_acara')),
+                'catatan_dekorasi'   => trim((string) $request->input('catatan_dekorasi', '')),
+                'status_pesanan'     => 'Booked',
+                'total_tagihan'      => $harga,
+                'status_pembayaran'  => 'Belum Bayar',
+                'skema_pembayaran'   => $skema,
+                'persen_dp'          => $persenDp,
+                'nominal_rencana_dp' => $nominalRencana,
+                'batas_dp'           => $batasDp,
             ]);
         });
 
-        return redirect()->route('dashboard')
-            ->with('customer_booking_success', [
-                'id_pesanan'    => $pesanan->id_pesanan,
-                'nama_paket'    => $paket['nama_paket'] ?? 'Paket Pilihan',
-                'tanggal_acara' => $pesanan->tanggal_acara,
-                'slot_waktu'    => $pesanan->slot_waktu,
-                'batas_dp'      => $batasDp->format('d M Y, H:i'),
-            ])
-            ->with('success', 'Pesanan Anda berhasil dikirim. Silakan konfirmasi DP minimal 30% dalam 24 jam agar jadwal terkunci.');
+        return redirect()->route('booking.bukti', $pesanan->id_pesanan)
+            ->with('success', 'Pemesanan berhasil dibuat. Simpan bukti pemesanan ini untuk konfirmasi DP/pelunasan.');
+    }
+
+    public function bukti($id)
+    {
+        $user = Auth::user();
+        $pesanan = PesananJadwal::with(['klien', 'paket', 'pembayaran'])->findOrFail($id);
+
+        $isAdminOrOwner = $user && $user->hasRole(['Pemilik', 'Owner', 'Administrator', 'Admin']);
+        $isOwnerCustomer = $user && $user->isCustomer()
+            && strcasecmp(trim((string) ($pesanan->klien->nama_klien ?? '')), trim((string) $user->nama_lengkap)) === 0;
+
+        if (!$isAdminOrOwner && !$isOwnerCustomer) {
+            abort(403, 'Akses ditolak. Anda tidak memiliki izin untuk melihat bukti pemesanan ini.');
+        }
+
+        return view('booking.bukti', [
+            'pesanan' => $pesanan,
+        ]);
     }
 
     /**
@@ -365,6 +413,17 @@ class BookingController extends Controller
 
         $paketId = (int) ($paket['id_paket'] ?? $paket['id'] ?? $rawId);
         $harga = (float) ($paket['harga'] ?? 0);
+
+        if (!PaketLayanan::where('id_paket', $paketId)->exists()) {
+            DB::table('paket_layanan')->updateOrInsert(
+                ['id_paket' => $paketId],
+                [
+                    'nama_paket' => (string) ($paket['nama_paket'] ?? ('Paket #' . $paketId)),
+                    'deskripsi'  => (string) ($paket['deskripsi'] ?? ''),
+                    'harga'      => $harga,
+                ]
+            );
+        }
 
         return [$paketId, $paket, $harga];
     }

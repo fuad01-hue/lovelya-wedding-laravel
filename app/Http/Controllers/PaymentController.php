@@ -46,6 +46,29 @@ class PaymentController extends Controller
             'keterangan'        => 'nullable|string|max:255',
         ]);
 
+        $idPesanan = (int) $request->input('id_pesanan');
+        $pesananCheck = PesananJadwal::findOrFail($idPesanan);
+        $totalTagihanCheck = (float) $pesananCheck->total_tagihan;
+        $minimalDp = (int) ceil($totalTagihanCheck * 0.30);
+        $sudahDibayar = (float) Pembayaran::where('id_pesanan', $idPesanan)->sum('nominal');
+        $sisaTagihan = max(0, (int) round($totalTagihanCheck - $sudahDibayar));
+        $nominalInput = (int) $request->input('nominal');
+        $statusInput = (string) $request->input('status_pembayaran');
+
+        if (($statusInput === 'DP' || $sudahDibayar < $minimalDp) && $totalTagihanCheck > 0) {
+            if ($statusInput === 'Pelunasan' && $nominalInput === $sisaTagihan && $sisaTagihan > 0) {
+                // Izinkan pembayaran penuh saat jenis pembayaran adalah Pelunasan
+            } elseif ($nominalInput < $minimalDp) {
+                return back()->withInput()->withErrors([
+                    'nominal' => 'Nominal DP minimal 30% dari total tagihan (minimal Rp ' . number_format($minimalDp, 0, ',', '.') . ').',
+                ]);
+            } elseif ($sisaTagihan >= $minimalDp && $nominalInput > $sisaTagihan) {
+                return back()->withInput()->withErrors([
+                    'nominal' => 'Nominal pembayaran tidak boleh melebihi sisa tagihan (maksimal Rp ' . number_format($sisaTagihan, 0, ',', '.') . ').',
+                ]);
+            }
+        }
+
         DB::transaction(function () use ($request) {
             $idPesanan = (int) $request->input('id_pesanan');
             $noKuitansi = 'KWT-' . date('Ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 6));
@@ -64,12 +87,13 @@ class PaymentController extends Controller
             $totalTagihan = (float) $pesanan->total_tagihan;
             $totalBayar = (float) Pembayaran::where('id_pesanan', $idPesanan)->sum('nominal');
 
+            $dpWajib = round($totalTagihan * 0.30);
             if ($totalTagihan > 0 && $totalBayar >= $totalTagihan) {
                 $pesanan->status_pembayaran = 'Lunas';
-            } elseif ($totalTagihan > 0 && $totalBayar >= ($totalTagihan * 0.3)) {
+            } elseif ($totalTagihan > 0 && $totalBayar >= $dpWajib) {
                 $pesanan->status_pembayaran = 'DP';
             } elseif ($totalBayar > 0 && $pesanan->status_pembayaran === 'Belum Bayar') {
-                // Jika nominal kurang dari 30%, status tetap Belum Bayar sampai minimal DP terpenuhi
+                // Jika nominal kurang dari 30%, status tetap Belum Bayar sampai DP 30% terpenuhi
                 $pesanan->status_pembayaran = 'Belum Bayar';
             }
             $pesanan->save();

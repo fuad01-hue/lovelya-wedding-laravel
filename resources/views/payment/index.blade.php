@@ -63,32 +63,44 @@
         <h2 style="margin:0 0 14px; font-size:1.3rem;">Catat Pembayaran Baru</h2>
         <form id="formPembayaranBaru" action="{{ route('pembayaran.simpan') }}" method="POST" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
             @csrf
-            <select name="id_pesanan" required style="min-height:44px; padding:8px; border:1px solid #C8B8A8; border-radius:8px; background:#FFF;">
+            <select id="id_pesanan" name="id_pesanan" required style="min-height:44px; padding:8px; border:1px solid #C8B8A8; border-radius:8px; background:#FFF;">
                 @foreach($pesananList as $p)
-                    <option value="{{ $p->id_pesanan }}" {{ (string) old('id_pesanan') === (string) $p->id_pesanan ? 'selected' : '' }}>#{{ $p->id_pesanan }} - {{ $p->klien->nama_klien ?? '-' }}</option>
+                    <option value="{{ $p->id_pesanan }}"
+                            data-dp="{{ (int) ceil((float) $p->total_tagihan * 0.30) }}"
+                            data-sisa="{{ (int) round((float) $p->sisa_tagihan) }}"
+                            data-sudah-bayar="{{ (int) round((float) $p->total_dibayar) }}"
+                            {{ (string) old('id_pesanan') === (string) $p->id_pesanan ? 'selected' : '' }}>#{{ $p->id_pesanan }} - {{ $p->klien->nama_klien ?? '-' }}</option>
                 @endforeach
             </select>
-            <div class="rupiah-input-wrap">
-                <span class="rupiah-prefix" aria-hidden="true">Rp</span>
-                <input
-                    id="nominal_display"
-                    type="text"
-                    inputmode="numeric"
-                    autocomplete="off"
-                    placeholder="0"
-                    aria-label="Nominal pembayaran dalam Rupiah"
-                    value="{{ $oldNominalFormatted }}"
-                    required
-                    class="rupiah-display-input">
-                <input id="nominal_hidden" type="hidden" name="nominal" value="{{ $oldNominalDigits }}">
+            <div>
+                <div class="rupiah-input-wrap" @error('nominal') style="border-color:#991b1b;" @enderror>
+                    <span class="rupiah-prefix" aria-hidden="true">Rp</span>
+                    <input
+                        id="nominal_display"
+                        type="text"
+                        inputmode="numeric"
+                        autocomplete="off"
+                        placeholder="0"
+                        aria-label="Nominal pembayaran dalam Rupiah"
+                        aria-describedby="nominal_helper nominal_error"
+                        @error('nominal') aria-invalid="true" @enderror
+                        value="{{ $oldNominalFormatted }}"
+                        required
+                        class="rupiah-display-input">
+                    <input id="nominal_hidden" type="hidden" name="nominal" value="{{ $oldNominalDigits }}">
+                </div>
+                <div id="nominal_helper" style="margin-top:4px; font-size:0.78rem; color:#5C4B43;"></div>
+                <div id="nominal_error" role="alert" style="display:@error('nominal') block @else none @enderror; margin-top:4px; font-size:0.78rem; font-weight:600; color:#991b1b;">
+                    @error('nominal') {{ $message }} @enderror
+                </div>
             </div>
             <select name="metode_bayar" required style="min-height:44px; padding:8px; border:1px solid #C8B8A8; border-radius:8px; background:#FFF;">
                 <option value="Tunai" {{ old('metode_bayar') === 'Tunai' ? 'selected' : '' }}>Tunai</option>
                 <option value="Transfer Bank" {{ old('metode_bayar') === 'Transfer Bank' ? 'selected' : '' }}>Transfer Bank</option>
                 <option value="QRIS" {{ old('metode_bayar') === 'QRIS' ? 'selected' : '' }}>QRIS</option>
             </select>
-            <select name="status_pembayaran" required style="min-height:44px; padding:8px; border:1px solid #C8B8A8; border-radius:8px; background:#FFF;">
-                <option value="DP" {{ old('status_pembayaran') === 'DP' ? 'selected' : '' }}>DP</option>
+            <select id="status_pembayaran" name="status_pembayaran" required style="min-height:44px; padding:8px; border:1px solid #C8B8A8; border-radius:8px; background:#FFF;">
+                <option value="DP" {{ old('status_pembayaran') === 'DP' ? 'selected' : '' }}>DP (30%)</option>
                 <option value="Pelunasan" {{ old('status_pembayaran') === 'Pelunasan' ? 'selected' : '' }}>Pelunasan</option>
             </select>
             <button type="submit" style="min-height:44px; background:#9e472a; color:#FFF; border:none; border-radius:8px; font-weight:600; cursor:pointer;">Simpan Pembayaran</button>
@@ -217,10 +229,73 @@
         displayInput.value = formatRibuan(digits);
     });
 
-    // Initial sync for old() values
+    // Initial sync for old() values or default DP 30% + inline DP validation
+    var pesananSelect = document.getElementById('id_pesanan');
+    var jenisSelect = document.getElementById('status_pembayaran');
+    var helperEl = document.getElementById('nominal_helper');
+    var errorEl = document.getElementById('nominal_error');
+    var wrapEl = displayInput.closest('.rupiah-input-wrap');
+
+    function validateDp() {
+        if (!pesananSelect || !jenisSelect) return true;
+        var opt = pesananSelect.options[pesananSelect.selectedIndex];
+        if (!opt) return true;
+        var minDp = parseInt(opt.getAttribute('data-dp') || '0', 10);
+        var sisa = parseInt(opt.getAttribute('data-sisa') || '0', 10);
+        var sudah = parseInt(opt.getAttribute('data-sudah-bayar') || '0', 10);
+        if (helperEl) {
+            helperEl.textContent = minDp > 0 ? 'Minimal DP 30%: Rp ' + formatRibuan(String(minDp)) : '';
+        }
+        var digits = onlyDigits(displayInput.value);
+        var val = digits ? parseInt(digits, 10) : 0;
+        var requireMin = (jenisSelect.value === 'DP' || sudah < minDp) && minDp > 0;
+        var msg = '';
+        if (requireMin && val < minDp) {
+            msg = 'Nominal DP minimal 30% dari total tagihan (minimal Rp ' + formatRibuan(String(minDp)) + ').';
+        } else if (requireMin && sisa >= minDp && val > sisa) {
+            msg = 'Nominal pembayaran tidak boleh melebihi sisa tagihan (maksimal Rp ' + formatRibuan(String(sisa)) + ').';
+        }
+        if (errorEl) {
+            errorEl.textContent = msg;
+            errorEl.style.display = msg ? 'block' : 'none';
+        }
+        if (msg) {
+            displayInput.setAttribute('aria-invalid', 'true');
+            if (wrapEl) wrapEl.style.borderColor = '#991b1b';
+            return false;
+        }
+        displayInput.removeAttribute('aria-invalid');
+        if (wrapEl) wrapEl.style.borderColor = '';
+        return true;
+    }
+
+    function applyDefaultNominal() {
+        if (!pesananSelect || !jenisSelect) return;
+        var opt = pesananSelect.options[pesananSelect.selectedIndex];
+        if (!opt) return;
+        var target = jenisSelect.value === 'DP' ? opt.getAttribute('data-dp') : opt.getAttribute('data-sisa');
+        var digits = onlyDigits(target);
+        if (digits) syncValue(digits);
+        validateDp();
+    }
+    if (pesananSelect) pesananSelect.addEventListener('change', applyDefaultNominal);
+    if (jenisSelect) jenisSelect.addEventListener('change', applyDefaultNominal);
+    displayInput.addEventListener('input', validateDp);
+    form.addEventListener('submit', function (e) {
+        if (!validateDp()) {
+            e.preventDefault();
+            displayInput.focus();
+        }
+    });
+
     var initialDigits = onlyDigits(displayInput.value || hiddenInput.value);
-    displayInput.value = formatRibuan(initialDigits);
-    hiddenInput.value = initialDigits;
+    if (initialDigits) {
+        displayInput.value = formatRibuan(initialDigits);
+        hiddenInput.value = initialDigits;
+        validateDp();
+    } else {
+        applyDefaultNominal();
+    }
 })();
 </script>
 @endpush
