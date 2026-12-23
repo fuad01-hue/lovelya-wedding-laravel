@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Klien;
 use App\Models\PaketLayanan;
+use App\Models\Pembayaran;
 use App\Models\Pengguna;
 use App\Models\PenugasanTim;
 use App\Models\PesananJadwal;
@@ -11,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class BookingController extends Controller
 {
@@ -360,7 +362,7 @@ class BookingController extends Controller
                 'alamat'     => trim($request->input('alamat')),
             ]);
 
-            return PesananJadwal::create([
+            $pesanan = PesananJadwal::create([
                 'id_klien'           => $klien->id_klien,
                 'id_paket'           => $paketId,
                 'tanggal_acara'      => $request->input('tanggal_acara'),
@@ -375,10 +377,31 @@ class BookingController extends Controller
                 'nominal_rencana_dp' => $nominalRencana,
                 'batas_dp'           => $batasDp,
             ]);
+
+            if (config('payment.dummy_enabled', true) && $nominalRencana > 0) {
+                $jenisBayar = $nominalRencana >= $harga ? 'Pelunasan' : 'DP';
+                Pembayaran::create([
+                    'id_pesanan'         => $pesanan->id_pesanan,
+                    'tanggal_bayar'      => now(),
+                    'nominal'            => $nominalRencana,
+                    'metode_bayar'       => 'Simulasi Pembayaran',
+                    'no_kuitansi'        => 'KWT-' . date('Ymd') . '-' . strtoupper(Str::random(6)),
+                    'status_pembayaran'  => $jenisBayar,
+                    'status_verifikasi'  => 'Terverifikasi',
+                    'sumber_input'       => 'dummy_customer',
+                    'gateway_order_id'   => 'SIM-' . $pesanan->id_pesanan . '-' . strtoupper(Str::random(6)),
+                    'diverifikasi_pada'  => now(),
+                    'catatan_verifikasi' => 'Otomatis saat pemesanan (mode simulasi)',
+                    'keterangan'         => 'Pembayaran ' . $jenisBayar . ' (Mode Simulasi)',
+                ]);
+                $pesanan->syncStatusPembayaran();
+            }
+
+            return $pesanan;
         });
 
         return redirect()->route('booking.bukti', $pesanan->id_pesanan)
-            ->with('success', 'Pemesanan berhasil dibuat. Simpan bukti pemesanan ini untuk konfirmasi DP/pelunasan.');
+            ->with('success', 'Pemesanan berhasil dibuat dan pembayaran simulasi telah tercatat.');
     }
 
     public function bukti($id)

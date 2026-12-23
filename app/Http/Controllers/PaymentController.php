@@ -111,6 +111,81 @@ class PaymentController extends Controller
         ]);
     }
 
+    public function bayarDummy(Request $request, $id)
+    {
+        if (!config('payment.dummy_enabled', true)) {
+            abort(403, 'Mode simulasi pembayaran tidak aktif.');
+        }
+
+        $user = Auth::user();
+        $pesanan = PesananJadwal::with('klien')->findOrFail($id);
+
+        $isOwnerCustomer = $user && $user->isCustomer()
+            && strcasecmp(trim((string) ($pesanan->klien->nama_klien ?? '')), trim((string) $user->nama_lengkap)) === 0;
+
+        if (!$isOwnerCustomer) {
+            abort(403, 'Akses ditolak. Hanya pemesan yang dapat melakukan pembayaran ini.');
+        }
+
+        $cleanNominal = (string) preg_replace('/\D/', '', (string) $request->input('nominal', ''));
+        $nominal = $cleanNominal === '' ? 0 : (int) $cleanNominal;
+
+        $totalTagihan = (float) $pesanan->total_tagihan;
+        $totalTerverifikasi = (float) Pembayaran::where('id_pesanan', $pesanan->id_pesanan)
+            ->where('status_verifikasi', 'Terverifikasi')
+            ->sum('nominal');
+        $sisaTagihan = max(0, (int) round($totalTagihan - $totalTerverifikasi));
+        $minimalDp = (int) ceil($totalTagihan * 0.30);
+
+        if ($sisaTagihan <= 0) {
+            return redirect()->route('booking.bukti', $pesanan->id_pesanan)
+                ->with('info', 'Pesanan ini sudah lunas.');
+        }
+
+        if ($nominal <= 0) {
+            return back()->withInput()->withErrors([
+                'nominal' => 'Nominal pembayaran wajib diisi.',
+            ]);
+        }
+
+        if ($totalTerverifikasi <= 0 && $nominal < $sisaTagihan && $nominal < $minimalDp) {
+            return back()->withInput()->withErrors([
+                'nominal' => 'Nominal DP minimal 30% dari total tagihan (minimal Rp ' . number_format($minimalDp, 0, ',', '.') . ').',
+            ]);
+        }
+
+        if ($nominal > $sisaTagihan) {
+            return back()->withInput()->withErrors([
+                'nominal' => 'Nominal pembayaran tidak boleh melebihi sisa tagihan (maksimal Rp ' . number_format($sisaTagihan, 0, ',', '.') . ').',
+            ]);
+        }
+
+        DB::transaction(function () use ($pesanan, $nominal, $totalTagihan, $totalTerverifikasi) {
+            $locked = PesananJadwal::where('id_pesanan', $pesanan->id_pesanan)->lockForUpdate()->firstOrFail();
+            $jenisBayar = ($totalTerverifikasi + $nominal >= $totalTagihan) ? 'Pelunasan' : 'DP';
+
+            Pembayaran::create([
+                'id_pesanan'         => $locked->id_pesanan,
+                'tanggal_bayar'      => now(),
+                'nominal'            => $nominal,
+                'metode_bayar'       => 'Simulasi Pembayaran',
+                'no_kuitansi'        => 'KWT-' . date('Ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 6)),
+                'status_pembayaran'  => $jenisBayar,
+                'status_verifikasi'  => 'Terverifikasi',
+                'sumber_input'       => 'dummy_customer',
+                'gateway_order_id'   => 'SIM-' . $locked->id_pesanan . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 6)),
+                'diverifikasi_pada'  => now(),
+                'catatan_verifikasi' => 'Pembayaran lanjutan (mode simulasi)',
+                'keterangan'         => 'Pembayaran ' . $jenisBayar . ' (Mode Simulasi)',
+            ]);
+
+            $locked->syncStatusPembayaran();
+        });
+
+        return redirect()->route('booking.bukti', $pesanan->id_pesanan)
+            ->with('success', 'Pembayaran sebesar Rp ' . number_format($nominal, 0, ',', '.') . ' berhasil tercatat (Mode Simulasi).');
+    }
+
     public function midtransToken(Request $request, $id, MidtransService $midtrans)
     {
         $user = Auth::user();

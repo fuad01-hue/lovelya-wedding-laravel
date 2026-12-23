@@ -211,7 +211,7 @@
                     </fieldset>
 
                     <div id="nominalDpSection" style="margin-bottom:12px;">
-                        <label for="nominal_dp" style="display:block; font-size:0.84rem; font-weight:500; margin-bottom:6px;">Nominal DP (Rp)</label>
+                        <label for="nominal_dp" style="display:block; font-size:0.84rem; font-weight:500; margin-bottom:6px;">Nominal Bayar Sekarang (DP min. 30%)</label>
                         <div class="persen-row">
                             <div id="nominalDpWrap" class="dp-rupiah-wrap @error('nominal_dp') is-invalid @enderror">
                                 <span class="dp-rupiah-prefix" aria-hidden="true">Rp</span>
@@ -230,6 +230,7 @@
                             <button type="button" class="nominal-quick-btn" data-ratio="0.75" aria-pressed="false">-</button>
                         </div>
                         <div id="nominal_dp_helper" style="margin-top:6px; font-size:0.8rem; color:#4A3B34;"></div>
+                        <div style="margin-top:4px; font-size:0.8rem; color:#854d0e;">Mode simulasi: nominal langsung tercatat dan mengurangi sisa tagihan otomatis.</div>
                         <div id="nominal_dp_error" role="alert" style="display:@error('nominal_dp') block @else none @enderror; margin-top:4px; font-size:0.82rem; font-weight:600; color:#991b1b;">
                             @error('nominal_dp') {{ $message }} @enderror
                         </div>

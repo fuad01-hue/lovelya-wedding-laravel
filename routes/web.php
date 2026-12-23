@@ -34,6 +34,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/pesan', [BookingController::class, 'orderCustomer'])->name('customer.order');
     Route::post('/pesan', [BookingController::class, 'simpanCustomer'])->name('customer.order.simpan');
     Route::get('/pesanan/{id}/bukti', [BookingController::class, 'bukti'])->name('booking.bukti');
+    Route::post('/pesanan/{id}/bayar-dummy', [PaymentController::class, 'bayarDummy'])->name('booking.bayar-dummy');
     Route::post('/pesanan/{id}/midtrans/token', [PaymentController::class, 'midtransToken'])->name('booking.midtrans.token');
     Route::post('/pesanan/{id}/midtrans/cek-status', [PaymentController::class, 'midtransCekStatus'])->name('booking.midtrans.status');
 

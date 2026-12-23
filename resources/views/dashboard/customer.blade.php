@@ -575,9 +575,11 @@
                                         <td style="padding:10px 8px;">{{ \App\Support\WeddingConfig::tanggalIndo($pesanan->tanggal_acara) }}<br><small style="color:#5a554f;">{{ $pesanan->slot_waktu }}</small></td>
                                         <td style="padding:10px 8px; font-variant-numeric:tabular-nums;">
                                             {{ \App\Support\WeddingConfig::rupiah($pesanan->total_tagihan) }}
-                                            <br><small style="color:#5a554f;">{{ $rencanaText }}</small>
+                                            @if($pesanan->total_dibayar > 0)
+                                                <br><small style="color:#15803d;">Dibayar: {{ \App\Support\WeddingConfig::rupiah($pesanan->total_dibayar) }}</small>
+                                            @endif
                                             @if($pesanan->status_pembayaran !== 'Lunas' && $pesanan->status_pesanan !== 'Dibatalkan')
-                                                <br><small style="color:#8a340f;">Sisa: {{ \App\Support\WeddingConfig::rupiah($pesanan->sisa_tagihan) }}</small>
+                                                <br><small style="color:#8b3e20; font-weight:600;">Sisa: {{ \App\Support\WeddingConfig::rupiah($pesanan->sisa_tagihan) }}</small>
                                             @endif
                                         </td>
                                         <td style="padding:10px 8px;">
@@ -590,11 +592,13 @@
                                         </td>
                                         <td style="padding:10px 8px;">
                                             @php
-                                                $aksiLabel = $pesanan->status_pembayaran === 'Lunas' || $pesanan->status_pesanan === 'Dibatalkan'
+                                                $isLunasOrBatal = $pesanan->status_pembayaran === 'Lunas' || $pesanan->status_pesanan === 'Dibatalkan';
+                                                $aksiLabel = $isLunasOrBatal
                                                     ? 'Lihat Kuitansi'
                                                     : ($pesanan->total_dibayar <= 0 ? 'Bayar DP' : 'Bayar Sisa');
+                                                $aksiUrl = route('booking.bukti', $pesanan->id_pesanan) . ($isLunasOrBatal ? '' : '#panel-bayar');
                                             @endphp
-                                            <a href="{{ route('booking.bukti', $pesanan->id_pesanan) }}"
+                                            <a href="{{ $aksiUrl }}"
                                                style="display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 14px; border-radius:8px; border:1px solid #d8cbb8; background:#ffffff; color:#8b3e20; font-size:0.84rem; font-weight:600; text-decoration:none; white-space:nowrap; cursor:pointer;"
                                                onfocus="this.style.outline='2px solid #8b3e20'; this.style.outlineOffset='2px';"
                                                onblur="this.style.outline='';">

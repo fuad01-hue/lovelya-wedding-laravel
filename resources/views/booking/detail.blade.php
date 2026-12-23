@@ -125,7 +125,7 @@
             <div><strong>Paket:</strong><br>{{ $pesanan->nama_paket_tampil }}</div>
             <div><strong>Tanggal &amp; Slot:</strong><br>{{ \App\Support\WeddingConfig::tanggalIndo($pesanan->tanggal_acara) }}, {{ $pesanan->slot_waktu }}</div>
             <div><strong>Lokasi:</strong><br>{{ $pesanan->lokasi_acara }}</div>
-            <div><strong>Total Tagihan:</strong><br>{{ \App\Support\WeddingConfig::rupiah($pesanan->total_tagihan) }} (Rencana: {{ $rencanaLabel }} = {{ \App\Support\WeddingConfig::rupiah($rencanaNominal) }})</div>
+            <div><strong>Total Tagihan:</strong><br>{{ \App\Support\WeddingConfig::rupiah($pesanan->total_tagihan) }}</div>
             <div><strong>Sudah Dibayar / Sisa:</strong><br>{{ \App\Support\WeddingConfig::rupiah($pesanan->total_dibayar) }} / <strong>{{ \App\Support\WeddingConfig::rupiah($pesanan->sisa_tagihan) }}</strong></div>
             <div><strong>Status DB:</strong><br>Pesanan: {{ $pesanan->status_pesanan }} | Bayar: {{ $pesanan->status_pembayaran }}</div>
             <div>
@@ -187,8 +187,8 @@
                 <div>
                     <label for="status_pembayaran" style="display:block; font-size:0.84rem; margin-bottom:4px;">Jenis Pembayaran</label>
                     <select id="status_pembayaran" name="status_pembayaran" required class="det-input">
-                        <option value="DP">DP</option>
-                        <option value="Pelunasan">Pelunasan</option>
+                        <option value="DP" {{ $pesanan->total_dibayar <= 0 ? 'selected' : '' }}>DP</option>
+                        <option value="Pelunasan" {{ $pesanan->total_dibayar > 0 ? 'selected' : '' }}>Pelunasan</option>
                     </select>
                 </div>
                 <div>
@@ -207,7 +207,7 @@
                            autocomplete="off"
                            data-rupiah
                            name="nominal"
-                           value="{{ old('nominal', $rencanaNominal) }}"
+                           value="{{ old('nominal', $pesanan->total_dibayar > 0 ? $sisaDefault : $dpDefault) }}"
                            data-dp="{{ $dpDefault }}"
                            data-rencana="{{ $rencanaNominal }}"
                            data-sisa="{{ $sisaDefault }}"
