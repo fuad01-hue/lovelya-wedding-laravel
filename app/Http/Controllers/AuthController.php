@@ -120,11 +120,17 @@ class AuthController extends Controller
         $request->validate([
             'username'     => 'required|string',
             'new_password' => 'required|string|min:6|confirmed',
+        ], [
+            'username.required'      => 'Nama lengkap atau username wajib diisi.',
+            'new_password.required'  => 'Kata sandi baru wajib diisi.',
+            'new_password.min'       => 'Kata sandi baru minimal 6 karakter.',
+            'new_password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
         ]);
 
         $user = Pengguna::where('username', trim($request->input('username')))->first();
         if (!$user) {
-            return back()->with('danger', 'Username tidak ditemukan.');
+            return back()->withInput(['username' => $request->input('username')])
+                ->with('danger', 'Username tidak ditemukan.');
         }
 
         $user->password_hash = Hash::make($request->input('new_password'));
