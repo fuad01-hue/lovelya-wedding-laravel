@@ -220,6 +220,7 @@
                                        type="text"
                                        inputmode="numeric"
                                        autocomplete="off"
+                                       data-rupiah
                                        value="{{ old('nominal_dp', '') }}"
                                        aria-describedby="nominal_dp_helper nominal_dp_error"
                                        @error('nominal_dp') aria-invalid="true" @enderror>

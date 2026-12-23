@@ -13,6 +13,9 @@ use Illuminate\Support\Facades\Route;
 // Public Landing
 Route::get('/', [DashboardController::class, 'landing'])->name('landing');
 
+// Midtrans Webhook (tanpa auth, bebas CSRF di bootstrap/app.php)
+Route::post('/webhooks/midtrans', [PaymentController::class, 'midtransWebhook'])->name('webhooks.midtrans');
+
 // Authentication
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
@@ -31,6 +34,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/pesan', [BookingController::class, 'orderCustomer'])->name('customer.order');
     Route::post('/pesan', [BookingController::class, 'simpanCustomer'])->name('customer.order.simpan');
     Route::get('/pesanan/{id}/bukti', [BookingController::class, 'bukti'])->name('booking.bukti');
+    Route::post('/pesanan/{id}/midtrans/token', [PaymentController::class, 'midtransToken'])->name('booking.midtrans.token');
+    Route::post('/pesanan/{id}/midtrans/cek-status', [PaymentController::class, 'midtransCekStatus'])->name('booking.midtrans.status');
 
     // Staff / Tim Lapangan Schedule
     Route::middleware('role:Tim Lapangan,MUA,Dekorasi,Administrator,Admin,Pemilik,Owner')->group(function () {

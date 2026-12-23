@@ -589,11 +589,16 @@
                                             @endif
                                         </td>
                                         <td style="padding:10px 8px;">
+                                            @php
+                                                $aksiLabel = $pesanan->status_pembayaran === 'Lunas' || $pesanan->status_pesanan === 'Dibatalkan'
+                                                    ? 'Lihat Kuitansi'
+                                                    : ($pesanan->total_dibayar <= 0 ? 'Bayar DP' : 'Bayar Sisa');
+                                            @endphp
                                             <a href="{{ route('booking.bukti', $pesanan->id_pesanan) }}"
                                                style="display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 14px; border-radius:8px; border:1px solid #d8cbb8; background:#ffffff; color:#8b3e20; font-size:0.84rem; font-weight:600; text-decoration:none; white-space:nowrap; cursor:pointer;"
                                                onfocus="this.style.outline='2px solid #8b3e20'; this.style.outlineOffset='2px';"
                                                onblur="this.style.outline='';">
-                                                Lihat Kuitansi
+                                                {{ $aksiLabel }}
                                             </a>
                                         </td>
                                     </tr>

@@ -202,11 +202,11 @@
                 <div>
                     <label for="nominal" style="display:block; font-size:0.84rem; margin-bottom:4px;">Nominal (Rp)</label>
                     <input id="nominal"
-                           type="number"
+                           type="text"
+                           inputmode="numeric"
+                           autocomplete="off"
+                           data-rupiah
                            name="nominal"
-                           min="{{ $dpDefault }}"
-                           max="{{ $sisaDefault > 0 ? $sisaDefault : '' }}"
-                           step="1"
                            value="{{ old('nominal', $rencanaNominal) }}"
                            data-dp="{{ $dpDefault }}"
                            data-rencana="{{ $rencanaNominal }}"
@@ -448,7 +448,7 @@
             var minDp = parseInt(nominalInput.getAttribute('data-dp') || '0', 10);
             var sisa = parseInt(nominalInput.getAttribute('data-sisa') || '0', 10);
             var sudah = parseInt(nominalInput.getAttribute('data-sudah-bayar') || '0', 10);
-            var val = parseInt(nominalInput.value || '0', 10);
+            var val = parseInt(String(nominalInput.value || '').replace(/\D/g, '') || '0', 10);
             var requireMin = (statusBayar.value === 'DP' || sudah < minDp) && minDp > 0;
             var msg = '';
             if (requireMin && val < minDp) {

@@ -119,6 +119,9 @@
         .lw-btn-logout:hover {
             background: #843920;
         }
+        input[data-rupiah] {
+            font-variant-numeric: tabular-nums;
+        }
         .lw-btn-logout:focus-visible {
             outline: 2px solid #9e472a;
             outline-offset: 2px;
@@ -228,6 +231,111 @@
         @include('layouts.whatsapp_float')
     @endif
     <script src="{{ asset('assets/js/responsive.js') }}"></script>
+    <script>
+    (function () {
+        function cleanDigits(raw) {
+            var d = String(raw || '').replace(/\D+/g, '');
+            if (d === '') return '';
+            var stripped = d.replace(/^0+/, '');
+            return stripped === '' ? '0' : stripped;
+        }
+
+        function formatThousands(digits) {
+            if (digits === '') return '';
+            return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+
+        function countDigitsBefore(str, pos) {
+            return str.slice(0, pos).replace(/\D+/g, '').length;
+        }
+
+        function posForDigitIndex(formatted, idx) {
+            if (idx <= 0) return 0;
+            var seen = 0;
+            for (var i = 0; i < formatted.length; i++) {
+                if (/\d/.test(formatted.charAt(i))) {
+                    seen++;
+                    if (seen >= idx) return i + 1;
+                }
+            }
+            return formatted.length;
+        }
+
+        function applyFormat(input, caretDigitIdx) {
+            if (!input) return;
+            var digits = cleanDigits(input.value);
+            var formatted = formatThousands(digits);
+            input.value = formatted;
+            if (typeof caretDigitIdx === 'number' && typeof input.setSelectionRange === 'function') {
+                var pos = posForDigitIndex(formatted, caretDigitIdx);
+                input.setSelectionRange(pos, pos);
+            }
+        }
+
+        window.formatRupiahInput = function (input) {
+            applyFormat(input);
+        };
+
+        document.addEventListener('keydown', function (e) {
+            var el = e.target;
+            if (!el || el.tagName !== 'INPUT' || !el.hasAttribute('data-rupiah')) return;
+            var start = el.selectionStart;
+            var end = el.selectionEnd;
+            if (start !== end || start === null) return;
+
+            if (e.key === 'Backspace' && start > 0 && el.value.charAt(start - 1) === '.') {
+                e.preventDefault();
+                var idxBefore = countDigitsBefore(el.value, start - 1);
+                var digits = cleanDigits(el.value);
+                if (idxBefore > 0) {
+                    el.value = digits.slice(0, idxBefore - 1) + digits.slice(idxBefore);
+                    applyFormat(el, idxBefore - 1);
+                    el.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            } else if (e.key === 'Delete' && start < el.value.length && el.value.charAt(start) === '.') {
+                e.preventDefault();
+                var idxAt = countDigitsBefore(el.value, start);
+                var digitsDel = cleanDigits(el.value);
+                if (idxAt < digitsDel.length) {
+                    el.value = digitsDel.slice(0, idxAt) + digitsDel.slice(idxAt + 1);
+                    applyFormat(el, idxAt);
+                    el.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            }
+        }, true);
+
+        document.addEventListener('input', function (e) {
+            if (e.isComposing) return;
+            var el = e.target;
+            if (!el || el.tagName !== 'INPUT' || !el.hasAttribute('data-rupiah')) return;
+            var raw = el.value;
+            var caret = el.selectionStart !== null ? el.selectionStart : raw.length;
+            var beforeCaret = raw.slice(0, caret).replace(/\D+/g, '');
+            var allDigits = raw.replace(/\D+/g, '');
+            var leadingZerosRemoved = 0;
+            if (allDigits !== '') {
+                var stripped = allDigits.replace(/^0+/, '');
+                leadingZerosRemoved = allDigits.length - (stripped === '' ? 1 : stripped.length);
+            }
+            var targetIdx = Math.max(0, beforeCaret.length - leadingZerosRemoved);
+            applyFormat(el, targetIdx);
+        }, true);
+
+        function initAll() {
+            var inputs = document.querySelectorAll('input[data-rupiah]');
+            inputs.forEach(function (inp) {
+                if (inp.value !== '') {
+                    applyFormat(inp);
+                }
+            });
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initAll);
+        } else {
+            initAll();
+        }
+    })();
+    </script>
     @stack('scripts')
 </body>
 </html>

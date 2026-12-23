@@ -17,6 +17,15 @@ class Pembayaran extends Model
         'metode_bayar',
         'no_kuitansi',
         'status_pembayaran',
+        'status_verifikasi',
+        'sumber_input',
+        'gateway_order_id',
+        'gateway_transaction_status',
+        'gateway_payment_type',
+        'bukti_transfer',
+        'diverifikasi_oleh',
+        'diverifikasi_pada',
+        'catatan_verifikasi',
         'keterangan',
     ];
 

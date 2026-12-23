@@ -65,15 +65,15 @@ class DashboardController extends Controller
         $ringkasan = [
             'total_pesanan_aktif'   => PesananJadwal::where('status_pesanan', 'Booked')->count(),
             'total_klien'           => Klien::count(),
-            'pendapatan_hari_ini'   => (float) Pembayaran::whereDate('tanggal_bayar', $now->toDateString())->sum('nominal'),
-            'pendapatan_minggu_ini' => (float) Pembayaran::whereBetween('tanggal_bayar', [
+            'pendapatan_hari_ini'   => (float) Pembayaran::where('status_verifikasi', 'Terverifikasi')->whereDate('tanggal_bayar', $now->toDateString())->sum('nominal'),
+            'pendapatan_minggu_ini' => (float) Pembayaran::where('status_verifikasi', 'Terverifikasi')->whereBetween('tanggal_bayar', [
                 $now->copy()->startOfWeek()->toDateString(),
                 $now->copy()->endOfWeek()->toDateString(),
             ])->sum('nominal'),
-            'pendapatan_bulan_ini'  => (float) Pembayaran::whereMonth('tanggal_bayar', $now->month)
+            'pendapatan_bulan_ini'  => (float) Pembayaran::where('status_verifikasi', 'Terverifikasi')->whereMonth('tanggal_bayar', $now->month)
                 ->whereYear('tanggal_bayar', $now->year)
                 ->sum('nominal'),
-            'total_pendapatan'      => (float) Pembayaran::sum('nominal'),
+            'total_pendapatan'      => (float) Pembayaran::where('status_verifikasi', 'Terverifikasi')->sum('nominal'),
             'stok_menipis'          => BarangInventaris::where('jumlah_stok', '<=', 5)->count(),
         ];
 
@@ -87,7 +87,7 @@ class DashboardController extends Controller
         for ($i = 6; $i >= 0; $i--) {
             $tgl = $now->copy()->subDays($i);
             $chartHarianLabels[] = $tgl->translatedFormat('d M');
-            $chartHarianData[] = (float) Pembayaran::whereDate('tanggal_bayar', $tgl->toDateString())->sum('nominal');
+            $chartHarianData[] = (float) Pembayaran::where('status_verifikasi', 'Terverifikasi')->whereDate('tanggal_bayar', $tgl->toDateString())->sum('nominal');
         }
 
         // Grafik 2: Pendapatan 6 Bulan Terakhir

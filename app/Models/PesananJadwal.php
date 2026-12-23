@@ -104,9 +104,31 @@ class PesananJadwal extends Model
     public function getTotalDibayarAttribute(): float
     {
         if ($this->relationLoaded('pembayaran')) {
-            return (float) $this->pembayaran->sum('nominal');
+            return (float) $this->pembayaran
+                ->where('status_verifikasi', 'Terverifikasi')
+                ->sum('nominal');
         }
-        return (float) $this->pembayaran()->sum('nominal');
+        return (float) $this->pembayaran()
+            ->where('status_verifikasi', 'Terverifikasi')
+            ->sum('nominal');
+    }
+
+    public function syncStatusPembayaran(): void
+    {
+        $totalTerverifikasi = (float) Pembayaran::where('id_pesanan', $this->id_pesanan)
+            ->where('status_verifikasi', 'Terverifikasi')
+            ->sum('nominal');
+        $totalTagihan = (float) $this->total_tagihan;
+
+        if ($totalTerverifikasi <= 0) {
+            $this->status_pembayaran = 'Belum Bayar';
+        } elseif ($totalTagihan > 0 && $totalTerverifikasi >= $totalTagihan) {
+            $this->status_pembayaran = 'Lunas';
+        } else {
+            $this->status_pembayaran = 'DP';
+        }
+
+        $this->save();
     }
 
     public function getSisaTagihanAttribute(): float
