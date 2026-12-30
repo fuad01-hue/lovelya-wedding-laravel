@@ -17,5 +17,11 @@ class BarangInventaris extends Model
         'divisi',
         'jumlah_stok',
         'kondisi',
+        'keterangan_kondisi',
     ];
+
+    public function pergerakan()
+    {
+        return $this->hasMany(PergerakanBarang::class, 'id_barang', 'id_barang');
+    }
 }

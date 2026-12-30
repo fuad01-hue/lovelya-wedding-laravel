@@ -13,6 +13,7 @@ class Denda extends Model
     protected $fillable = [
         'id_pesanan',
         'id_barang',
+        'id_pergerakan',
         'jenis_denda',
         'jumlah_unit',
         'nominal',
@@ -27,5 +28,10 @@ class Denda extends Model
     public function pesanan()
     {
         return $this->belongsTo(PesananJadwal::class, 'id_pesanan', 'id_pesanan');
+    }
+
+    public function pergerakan()
+    {
+        return $this->belongsTo(PergerakanBarang::class, 'id_pergerakan', 'id_pergerakan');
     }
 }

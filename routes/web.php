@@ -69,6 +69,7 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('role:Administrator,Admin,Pemilik,Owner')->group(function () {
+        Route::get('/inventaris/{id}/detail', [InventoryController::class, 'detail'])->name('inventaris.detail');
         Route::post('/inventaris/barang', [InventoryController::class, 'simpanBarang'])->name('inventaris.barang.simpan');
         Route::post('/inventaris/keluar', [InventoryController::class, 'barangKeluar'])->name('inventaris.keluar');
         Route::post('/inventaris/kembali', [InventoryController::class, 'barangKembali'])->name('inventaris.kembali');

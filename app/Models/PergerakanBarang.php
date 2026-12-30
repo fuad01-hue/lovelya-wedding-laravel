@@ -35,4 +35,9 @@ class PergerakanBarang extends Model
     {
         return $this->belongsTo(Pengguna::class, 'id_penanggung_jawab', 'id_user');
     }
+
+    public function denda()
+    {
+        return $this->hasOne(Denda::class, 'id_pergerakan', 'id_pergerakan');
+    }
 }
