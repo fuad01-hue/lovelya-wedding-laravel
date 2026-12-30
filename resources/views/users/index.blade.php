@@ -274,7 +274,7 @@
         </div>
     @else
         <div class="usr-notice">
-            Penambahan pengguna baru dan pengaturan divisi hanya dapat dilakukan oleh Owner. Anda dapat melihat daftar akun serta menonaktifkan atau mengaktifkan akun selain Owner.
+            Penambahan pengguna baru, pengaturan divisi, serta penonaktifan atau pengaktifan akun hanya dapat dilakukan oleh Owner.
         </div>
     @endif
 
@@ -337,7 +337,9 @@
                                 </td>
                                 <td>{{ $u->status_aktif ? 'Aktif' : 'Nonaktif' }}</td>
                                 <td>
-                                    @if($isTargetOwner)
+                                    @if(!$isOwner)
+                                        <span class="usr-protected">Hanya Owner</span>
+                                    @elseif($isTargetOwner)
                                         <span class="usr-protected">Dilindungi</span>
                                     @elseif($isSelf)
                                         <span class="usr-protected">Akun Anda</span>

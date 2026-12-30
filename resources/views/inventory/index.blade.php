@@ -363,7 +363,7 @@
             @endif
         </section>
 
-        @if($isOwner)
+        @if($bisaKelola)
             <div class="inv-card">
                 <h2 class="inv-card-title">Tambah Barang Inventaris</h2>
                 <form action="{{ route('inventaris.barang.simpan') }}" method="POST" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px; align-items:end;">
@@ -410,7 +410,7 @@
             </div>
         @else
             <div class="inv-notice">
-                Mode lihat saja. Penambahan dan perubahan data barang inventaris hanya dapat dilakukan oleh Owner.
+                Mode lihat saja. Penambahan dan perubahan data barang inventaris hanya dapat dilakukan oleh Owner atau Admin.
             </div>
         @endif
 
@@ -544,9 +544,9 @@
             @endif
         </div>
 
-        @if($isOwner && $pesananList->isNotEmpty() && $allBarangList->isNotEmpty())
+        @if($bisaKelola && $pesananList->isNotEmpty() && $allBarangList->isNotEmpty())
             <div class="inv-card">
-                <h2 class="inv-card-title">Log Barang Keluar &amp; Pengembalian (Owner)</h2>
+                <h2 class="inv-card-title">Log Barang Keluar &amp; Pengembalian</h2>
                 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:18px;">
                     <form action="{{ route('inventaris.keluar') }}" method="POST" style="display:grid; gap:10px; background:#FAF6F2; padding:14px; border-radius:10px; border:1px solid #EDE4DA;">
                         @csrf

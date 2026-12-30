@@ -113,16 +113,19 @@ class UserController extends Controller
 
     public function toggle($id)
     {
-        $this->authorizeManager();
+        $currentUser = Auth::user();
+        if (!$currentUser || !$currentUser->hasRole(self::OWNER_ROLES)) {
+            return redirect()->back()->with('danger', 'Akses ditolak: Hanya Owner yang dapat menonaktifkan atau mengaktifkan akun pengguna.');
+        }
 
         $targetUser = Pengguna::findOrFail($id);
 
-        if ($this->isOwnerRole($targetUser->peran)) {
-            abort(403, 'Akun Owner dilindungi dan status aktifnya tidak dapat diubah.');
-        }
-
         if ((int) $targetUser->id_user === (int) Auth::id()) {
             return redirect()->route('pengguna.index')->with('danger', 'Anda tidak dapat menonaktifkan akun Anda sendiri yang sedang login.');
+        }
+
+        if ($this->isOwnerRole($targetUser->peran)) {
+            abort(403, 'Akun Owner dilindungi dan status aktifnya tidak dapat diubah.');
         }
 
         $targetUser->status_aktif = $targetUser->status_aktif ? 0 : 1;

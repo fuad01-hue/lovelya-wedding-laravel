@@ -13,20 +13,22 @@ use Illuminate\Support\Facades\DB;
 
 class InventoryController extends Controller
 {
-    private function authorizeOwner(): void
+    private const MANAGER_ROLES = ['Administrator', 'Admin', 'Pemilik', 'Owner'];
+
+    private function authorizeManager(): void
     {
         $user = Auth::user();
         abort_unless(
-            $user && $user->isOwner(),
+            $user && $user->hasRole(self::MANAGER_ROLES),
             403,
-            'Akses ditolak: Hanya Owner yang dapat menambah atau mengubah data inventaris.'
+            'Akses ditolak: Hanya Owner atau Admin yang dapat menambah atau mengubah data inventaris.'
         );
     }
 
     public function index(Request $request)
     {
         $user = Auth::user();
-        $isOwner = $user && $user->isOwner();
+        $bisaKelola = $user && $user->hasRole(self::MANAGER_ROLES);
         $isTimLapangan = $user && $user->isTimLapangan();
         $userDivisi = $user ? ($user->divisi ?: null) : null;
         $divisiBelumDitetapkan = $isTimLapangan && !in_array($userDivisi, ['Dekor', 'MUA'], true);
@@ -123,12 +125,12 @@ class InventoryController extends Controller
         }
 
         return view('inventory.index', [
-            'isOwner'               => $isOwner,
+            'bisaKelola'            => $bisaKelola,
             'isTimLapangan'         => $isTimLapangan,
             'userDivisi'            => $userDivisi,
             'divisiBelumDitetapkan' => $divisiBelumDitetapkan,
             'barangList'            => $barangFiltered,
-            'allBarangList'         => $isOwner ? $semuaBarang : collect(),
+            'allBarangList'         => $bisaKelola ? $semuaBarang : collect(),
             'counts'                => $counts,
             'ringkasan'             => $ringkasan,
             'activeDivisi'          => $activeDivisi,
@@ -136,10 +138,10 @@ class InventoryController extends Controller
             'kategoriOptions'       => $kategoriOptions,
             'search'                => $search,
             'tugasPerlengkapan'     => $tugasPerlengkapan,
-            'pergerakanList'        => $isOwner
+            'pergerakanList'        => $bisaKelola
                 ? PergerakanBarang::with(['barang', 'pesanan.klien', 'penanggungJawab'])->orderByDesc('tanggal')->limit(30)->get()
                 : collect(),
-            'pesananList'           => $isOwner
+            'pesananList'           => $bisaKelola
                 ? PesananJadwal::with('klien')->where('status_pesanan', 'Booked')->orderBy('tanggal_acara')->get()
                 : collect(),
         ]);
@@ -147,7 +149,7 @@ class InventoryController extends Controller
 
     public function simpanBarang(Request $request)
     {
-        $this->authorizeOwner();
+        $this->authorizeManager();
 
         $request->validate([
             'kode_barang' => 'required|string|max:30|unique:barang_inventaris,kode_barang',
@@ -172,7 +174,7 @@ class InventoryController extends Controller
 
     public function barangKeluar(Request $request)
     {
-        $this->authorizeOwner();
+        $this->authorizeManager();
 
         $request->validate([
             'id_pesanan' => 'required|integer|exists:pesanan_jadwal,id_pesanan',
@@ -207,7 +209,7 @@ class InventoryController extends Controller
 
     public function barangKembali(Request $request)
     {
-        $this->authorizeOwner();
+        $this->authorizeManager();
 
         $request->validate([
             'id_pesanan'      => 'required|integer|exists:pesanan_jadwal,id_pesanan',

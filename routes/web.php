@@ -68,16 +68,17 @@ Route::middleware('auth')->group(function () {
         Route::get('/inventaris', [InventoryController::class, 'index'])->name('inventaris.index');
     });
 
-    Route::middleware('role:Pemilik,Owner')->group(function () {
+    Route::middleware('role:Administrator,Admin,Pemilik,Owner')->group(function () {
         Route::post('/inventaris/barang', [InventoryController::class, 'simpanBarang'])->name('inventaris.barang.simpan');
         Route::post('/inventaris/keluar', [InventoryController::class, 'barangKeluar'])->name('inventaris.keluar');
         Route::post('/inventaris/kembali', [InventoryController::class, 'barangKembali'])->name('inventaris.kembali');
-        Route::post('/pengguna/{id}/divisi', [UserController::class, 'updateDivisi'])->name('pengguna.divisi');
-    });
 
-    Route::middleware('role:Administrator,Admin,Pemilik,Owner')->group(function () {
         Route::get('/pengguna', [UserController::class, 'index'])->name('pengguna.index');
         Route::post('/pengguna', [UserController::class, 'simpan'])->name('pengguna.simpan');
+    });
+
+    Route::middleware('role:Pemilik,Owner')->group(function () {
+        Route::post('/pengguna/{id}/divisi', [UserController::class, 'updateDivisi'])->name('pengguna.divisi');
         Route::post('/pengguna/{id}/toggle', [UserController::class, 'toggle'])->name('pengguna.toggle');
     });
 });
