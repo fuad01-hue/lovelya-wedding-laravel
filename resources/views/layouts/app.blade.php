@@ -2,7 +2,8 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
     <title>@yield('title', 'Lovelya Wedding')</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,6 +12,10 @@
     <link rel="stylesheet" href="{{ asset('assets/css/atelier.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}">
     <style>
+        html {
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+        }
         body {
             font-family: 'Roboto', system-ui, -apple-system, sans-serif;
             background-color: #FAF7F2;

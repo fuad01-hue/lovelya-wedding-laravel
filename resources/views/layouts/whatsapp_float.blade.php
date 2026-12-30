@@ -14,8 +14,8 @@
 .lw-float-stack,
 .floating-contact {
     position: fixed;
-    bottom: 20px;
-    right: 20px;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    right: calc(1rem + env(safe-area-inset-right));
     z-index: 9999;
     display: flex;
     flex-direction: column;

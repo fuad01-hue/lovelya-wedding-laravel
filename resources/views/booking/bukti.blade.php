@@ -55,8 +55,9 @@
 
 <style>
     .bukti-page {
-        padding: 36px 20px 64px;
+        padding: 36px 20px calc(64px + env(safe-area-inset-bottom));
         min-height: calc(100vh - 76px);
+        box-sizing: border-box;
     }
     .bukti-sheet {
         max-width: 780px;
@@ -154,7 +155,8 @@
         color: #5C4B43;
         margin-bottom: 2px;
     }
-    .bukti-cols {
+    .bukti-cols,
+    .bukti-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 24px;
@@ -254,20 +256,55 @@
         background: #8b3e20;
         color: #FFFFFF;
     }
+    .bukti-sumber-badge {
+        display: inline-block;
+        padding: 1px 7px;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        background: #fef9c3;
+        color: #854d0e;
+        margin-left: 4px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .bukti-page *,
+        .bukti-page *::before,
+        .bukti-page *::after {
+            transition: none !important;
+            animation: none !important;
+        }
+    }
     @media (max-width: 640px) {
-        .bukti-page { padding: 20px 12px 48px; }
+        .bukti-page { padding: 20px 12px calc(48px + env(safe-area-inset-bottom)); overflow-x: hidden; }
         .bukti-sheet { padding: 24px 18px; }
         .bukti-header { flex-direction: column; }
         .bukti-doc-head { text-align: left; }
-        .bukti-cols { grid-template-columns: 1fr; gap: 16px; }
+        .bukti-cols,
+        .bukti-grid { grid-template-columns: 1fr; gap: 16px; }
         .bukti-actions { flex-direction: column-reverse; align-items: stretch; }
         .bukti-btn { width: 100%; }
     }
     @media print {
+        @page {
+            size: A4 portrait;
+            margin: 8mm 9mm;
+        }
+        html,
+        body,
+        .bukti-sheet,
+        .bukti-status-badge,
+        .bukti-sumber-badge {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+        html,
         body {
             background: #FFFFFF !important;
+            margin: 0 !important;
+            padding: 0 !important;
         }
         .lw-navbar,
+        footer,
         .lw-float-stack,
         .floating-contact,
         .no-print {
@@ -280,10 +317,71 @@
         .bukti-sheet {
             max-width: 100% !important;
             margin: 0 !important;
-            padding: 20px 24px !important;
+            padding: 14px 18px !important;
             box-shadow: none !important;
             border: none !important;
             background: #FFFFFF !important;
+            font-size: 9pt !important;
+            line-height: 1.3 !important;
+        }
+        .bukti-sheet a,
+        .bukti-sheet a:visited {
+            color: inherit !important;
+            text-decoration: none !important;
+        }
+        .bukti-header,
+        .bukti-meta,
+        .bukti-grid,
+        .bukti-cols,
+        .rincian-box,
+        .riwayat-box,
+        .bukti-table tr {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+        .bukti-header {
+            padding-bottom: 12px !important;
+            margin-bottom: 12px !important;
+        }
+        .bukti-meta {
+            padding: 10px 12px !important;
+            margin-bottom: 12px !important;
+            font-size: 9pt !important;
+        }
+        .bukti-grid,
+        .bukti-cols {
+            display: table !important;
+            width: 100% !important;
+            table-layout: fixed !important;
+            margin-bottom: 12px !important;
+            font-size: 9pt !important;
+            line-height: 1.3 !important;
+        }
+        .bukti-grid > *,
+        .bukti-cols > * {
+            display: table-cell !important;
+            width: 50% !important;
+            vertical-align: top !important;
+        }
+        .bukti-grid > *:first-child,
+        .bukti-cols > *:first-child {
+            padding-right: 12px !important;
+        }
+        .bukti-grid > *:last-child,
+        .bukti-cols > *:last-child {
+            padding-left: 12px !important;
+        }
+        .bukti-table {
+            font-size: 9pt !important;
+            margin-bottom: 12px !important;
+        }
+        .bukti-table th,
+        .bukti-table td {
+            padding: 6px 6px !important;
+        }
+        .bukti-history {
+            padding: 10px 12px !important;
+            font-size: 8.5pt !important;
         }
     }
 </style>
@@ -334,7 +432,7 @@
             @endif
         </div>
 
-        <div class="bukti-cols">
+        <div class="bukti-cols bukti-grid">
             <div class="bukti-col">
                 <h3 class="bukti-col-title">Data Pemesan</h3>
                 <p><strong>{{ $klien->nama_klien ?? '-' }}</strong></p>
@@ -351,6 +449,7 @@
             </div>
         </div>
 
+        <div class="rincian-box">
         <table class="bukti-table">
             <thead>
                 <tr>
@@ -373,8 +472,9 @@
                 </tr>
             </tbody>
         </table>
+        </div>
 
-        <div class="bukti-history">
+        <div class="bukti-history riwayat-box">
             <strong style="display:block; margin-bottom:6px; font-size:0.82rem; text-transform:uppercase; letter-spacing:0.05em;">Riwayat Pembayaran Masuk</strong>
             @php
                 $riwayatTerverifikasi = $pesanan->pembayaran->where('status_verifikasi', 'Terverifikasi');
@@ -394,7 +494,7 @@
                         <li style="margin-bottom:4px;">
                             {{ $formatTglWaktuIndo($bayar->tanggal_bayar) }} &mdash; {{ $bayar->status_pembayaran }} ({{ $bayar->metode_bayar }}):
                             <strong style="font-variant-numeric:tabular-nums;">{{ \App\Support\WeddingConfig::rupiah($bayar->nominal) }}</strong>
-                            <span style="display:inline-block; padding:1px 7px; border-radius:999px; font-size:0.72rem; font-weight:600; background:#fef9c3; color:#854d0e; margin-left:4px;">{{ $sumberBadge }}</span>
+                            <span class="bukti-sumber-badge">{{ $sumberBadge }}</span>
                         </li>
                     @endforeach
                 </ul>
